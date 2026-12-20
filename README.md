@@ -1,10 +1,10 @@
 # 🎨 WearableSync Cards
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/default)
-[![GitHub Release](https://img.shields.io/github/v/release/YOUR_GITHUB_USER/wearablesync-cards?style=for-the-badge&color=10B981)](https://github.com/YOUR_GITHUB_USER/wearablesync-cards/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/IvanoTheMaker/wearablesync-cards?style=for-the-badge&color=10B981)](https://github.com/IvanoTheMaker/wearablesync-cards/releases)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge)](https://www.gnu.org/licenses/agpl-3.0)
 
-A suite of **6 high-density, modular custom Lovelace cards** built for Home Assistant, designed to display health, recovery, and workout telemetry synced via **[WearableSync](https://github.com/YOUR_GITHUB_USER/ha-wearablesync)** (Zepp/Amazfit, Garmin Connect, and Xiaomi Mi Fitness).
+A suite of **6 high-density, modular custom Lovelace cards** built for Home Assistant, designed to display health, recovery, and workout telemetry synced via **[WearableSync](https://github.com/IvanoTheMaker/ha-wearablesync)** (Zepp/Amazfit, Garmin Connect, and Xiaomi Mi Fitness).
 
 ---
 
@@ -76,4 +76,4 @@ Every card comes equipped with a real-time visual style switcher and full graphi
 3. Click the **3 dots** (top right) → **Custom repositories**.
 4. Enter the repository URL:
    ```text
-   https://github.com/YOUR_GITHUB_USER/wearablesync-cards
+   https://github.com/IvanoTheMaker/wearablesync-cards
