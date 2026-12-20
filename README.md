@@ -21,6 +21,36 @@ Every card comes equipped with a real-time visual style switcher and full graphi
 | **Futuristic / Glass** | Glassmorphism design with backdrop blur, translucent layers, and neon circular rings. |
 | **Native / Clean** | Understated, clean card tiles matching default Home Assistant Lovelace themes. |
 
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <b>Cyber-Sport / Neon HUD</b><br>
+      <a href="images/cyber-sport.png"><img src="images/cyber-sport.png" width="100%" alt="Cyber-Sport / Neon HUD"></a>
+    </td>
+    <td align="center" width="33%">
+      <b>Editorial / Nordic Light</b><br>
+      <a href="images/editorial-nordic.png"><img src="images/editorial-nordic.png" width="100%" alt="Editorial / Nordic Light"></a>
+    </td>
+    <td align="center" width="33%">
+      <b>Mushroom / Pill</b><br>
+      <a href="images/mushroom-pill.png"><img src="images/mushroom-pill.png" width="100%" alt="Mushroom / Pill"></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <b>Tech / Telemetry HUD</b><br>
+      <a href="images/tech-telemetry.png"><img src="images/tech-telemetry.png" width="100%" alt="Tech / Telemetry HUD"></a>
+    </td>
+    <td align="center" width="33%">
+      <b>Futuristic / Glass</b><br>
+      <a href="images/futuristic-glass.png"><img src="images/futuristic-glass.png" width="100%" alt="Futuristic / Glass"></a>
+    </td>
+    <td align="center" width="33%">
+      <b>Native / Clean</b><br>
+      <a href="images/native-clean.png"><img src="images/native-clean.png" width="100%" alt="Native / Clean"></a>
+    </td>
+  </tr>
+</table>
 ---
 
 ## 🗂️ Included Cards
