@@ -3656,7 +3656,7 @@ function renderHypnogramSvg(container, detail, summaryRow, showHr, showResp, lar
     const xOf = (m) => L + (m / maxMin) * pw;
 
     const rowOf = (mode) => (mode === 7 ? 0 : mode === 8 ? 1 : mode === 5 ? 3 : 2);
-    const colOf = (mode) => themeColor(mode === 7 ? "#ef4444" : mode === 8 ? "#10b981" : mode === 5 ? "#a855f7" : "#38bdf8", style);
+    const colOf = (mode) => themeColor(mode === 7 ? "#f59e0b" : mode === 8 ? "#a855f7" : mode === 5 ? "#6366f1" : "#38bdf8", style);
     const lblOf = (mode) => (mode === 7 ? tr(hass, "awake") : mode === 8 ? tr(hass, "rem") : mode === 5 ? tr(hass, "deep") : tr(hass, "light"));
     const rowLabels = [tr(hass, "awake"), tr(hass, "rem"), tr(hass, "light"), tr(hass, "deep")];
     const rowH = ph / 4;
