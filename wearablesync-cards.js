@@ -265,7 +265,7 @@ const LANG_DICT = {
         style: "Visual style", device_icon: "Device icon", show_switcher: "Show style switcher on card", show_overview: "Show top summary (Hero & KPIs)", badge_count: "Number of badges", badge_auto: "Auto (classic)", badge_slot: "Badge", account_lbl: "Account / Device", account_auto: "Auto (first available)",
         hybrid_charge: "HybridCharge", hc_wake: "At Wake-Up", hc_drain: "Net Balance", hc_needs_sleep: "Requires sleep with watch",
         exertion: "Exertion", sleep_reg: "Sleep Regularity", sleep_hypno: "Sleep Stages, HR & Breathing",
-        sleep_hr: "Sleep HR", sleep_resp: "Breathing Rate", dur_tab: "Duration", reg_tab: "Regularity",
+        sleep_hr: "Sleep HR", sleep_resp: "Breathing Rate", hypopnea: "Hypopnea", hypopnea_unit: "/h", dur_tab: "Duration", reg_tab: "Regularity",
         tip_hc: "Unified energy score (0–100) combining overnight sleep recovery with daytime physical and mental drain.",
         tip_hc_wake: "Morning HybridCharge calculated right after waking up.",
         tip_hc_drain: "Net energy gained or drained since waking up.",
@@ -337,7 +337,7 @@ const LANG_DICT = {
         style: "Stile grafico", device_icon: "Disegno dispositivo", show_switcher: "Mostra selettore stile", show_overview: "Mostra riepilogo superiore (Hero & KPI)", badge_count: "Numero di badge", badge_auto: "Auto (classico)",
         hybrid_charge: "HybridCharge", hc_wake: "Al risveglio", hc_drain: "Bilancio", hc_needs_sleep: "Richiede sonno con l'orologio",
         exertion: "Sforzo (Exertion)", sleep_reg: "Regolarità del sonno", sleep_hypno: "Ipnogramma, Battito & Respiro",
-        sleep_hr: "FC Sonno", sleep_resp: "Freq. Respiratoria", dur_tab: "Durata", reg_tab: "Regolarità",
+        sleep_hr: "FC Sonno", sleep_resp: "Freq. Respiratoria", hypopnea: "Ipopnea", hypopnea_unit: "/h", dur_tab: "Durata", reg_tab: "Regolarità",
         tip_hc: "Punteggio energetico unificato (0–100) che fonde il recupero del sonno con lo scarico fisico e mentale diurno.",
         tip_hc_wake: "HybridCharge calcolato al momento del risveglio mattutino.",
         tip_hc_drain: "Variazione netta (carica o scarico) accumulata dal risveglio ad adesso.",
@@ -409,7 +409,7 @@ const LANG_DICT = {
         style: "Design-Stil", device_icon: "Gerätesymbol", show_switcher: "Stil-Umschalter anzeigen", show_overview: "Kopfzeile & KPIs anzeigen", badge_count: "Anzahl der Kacheln", badge_auto: "Auto (klassisch)",
         hybrid_charge: "HybridCharge", hc_wake: "Beim Aufwachen", hc_drain: "Bilanz", hc_needs_sleep: "Erfordert Schlaf mit Uhr",
         exertion: "Belastung", sleep_reg: "Schlafregelmäßigkeit", sleep_hypno: "Schlafphasen, Puls & Atmung",
-        sleep_hr: "Schlaf-Puls", sleep_resp: "Atemfrequenz", dur_tab: "Dauer", reg_tab: "Regelmäßigkeit",
+        sleep_hr: "Schlaf-Puls", sleep_resp: "Atemfrequenz", hypopnea: "Hypopnoe", hypopnea_unit: "/h", dur_tab: "Dauer", reg_tab: "Regelmäßigkeit",
         tip_hc: "Kombinierter Energiewert (0–100) aus nächtlicher Erholung und Tagesbelastung.",
         tip_hc_wake: "Morgendlicher HybridCharge-Wert direkt nach dem Aufwachen.",
         tip_hc_drain: "Netto-Veränderung seit dem Aufwachen.",
@@ -481,7 +481,7 @@ const LANG_DICT = {
         style: "Style visuel", device_icon: "Icône appareil", show_switcher: "Afficher sélecteur de style", show_overview: "Afficher le résumé supérieur", badge_count: "Nombre de badges", badge_auto: "Auto (classique)",
         hybrid_charge: "HybridCharge", hc_wake: "Au réveil", hc_drain: "Bilan", hc_needs_sleep: "Nécessite le sommeil avec montre",
         exertion: "Effort", sleep_reg: "Régularité du sommeil", sleep_hypno: "Hypnogramme, FC & Respiration",
-        sleep_hr: "FC Sommeil", sleep_resp: "Fréq. respiratoire", dur_tab: "Durée", reg_tab: "Régularité",
+        sleep_hr: "FC Sommeil", sleep_resp: "Fréq. respiratoire", hypopnea: "Hypopnée", hypopnea_unit: "/h", dur_tab: "Durée", reg_tab: "Régularité",
         tip_hc: "Score d'énergie unifié (0–100) combinant récupération nocturne et dépense du jour.",
         tip_hc_wake: "HybridCharge calculé au réveil.",
         tip_hc_drain: "Variation nette depuis le réveil.",
@@ -553,7 +553,7 @@ const LANG_DICT = {
         style: "Estilo visual", device_icon: "Icono dispositivo", show_switcher: "Mostrar selector de estilo", show_overview: "Mostrar resumen superior", badge_count: "Número de tarjetas", badge_auto: "Auto (clásico)",
         hybrid_charge: "HybridCharge", hc_wake: "Al despertar", hc_drain: "Balance", hc_needs_sleep: "Requiere dormir con el reloj",
         exertion: "Esfuerzo", sleep_reg: "Regularidad del sueño", sleep_hypno: "Fases, Pulso y Respiración",
-        sleep_hr: "FC Sueño", sleep_resp: "Frec. respiratoria", dur_tab: "Duración", reg_tab: "Regularidad",
+        sleep_hr: "FC Sueño", sleep_resp: "Frec. respiratoria", hypopnea: "Hipopnea", hypopnea_unit: "/h", dur_tab: "Duración", reg_tab: "Regularidad",
         tip_hc: "Puntuación de energía unificada (0–100) que combina recuperación nocturna y gasto diario.",
         tip_hc_wake: "HybridCharge calculado al despertar.",
         tip_hc_drain: "Variación neta desde el despertar.",
@@ -3826,6 +3826,7 @@ class WearableSyncBiometricsCard extends HTMLElement {
             },
             { key: "pai_total", label: isXiaomi ? tr(h, "vitality") : tr(h, "pai"), color: "#ec4899", fmt: (v) => `${v}` },
             { key: "sleep_score", label: tr(h, "sleep_score"), color: "#6366f1", fmt: (v) => `${Math.round(v)}` },
+            { key: "sleep_hypopnea", label: tr(h, "hypopnea"), color: "#f43f5e", fmt: (v) => `${v} ${tr(h, "hypopnea_unit")}` },
             { key: "spo2", label: tr(h, "spo2"), color: "#14b8a6", fmt: (v) => `${Math.round(v)}%` },
         ];
     }
@@ -4029,19 +4030,22 @@ class WearableSyncBiometricsCard extends HTMLElement {
         const cWk = themeColor("#f59e0b", this._style);
         const hrCol = themeColor("#f43f5e", this._style);
         const rpCol = themeColor("#22c55e", this._style);
+        const hypHtml = selSleep.sleep_hypopnea != null
+            ? `<span><i class="dot" style="background:${hrCol}"></i>${tr(h, "hypopnea")}: ${selSleep.sleep_hypopnea} ${tr(h, "hypopnea_unit")}</span>`
+            : "";
         const hypnoPanel = includeHypno
             ? `<details class="bio-det" id="det-hypno" style="margin-top:10px; margin-bottom:0;" ${this._openHypno ? "open" : ""}>
-                <summary><span class="det-left">🌙 ${tr(h, "sleep_hypno")} (${fmtShortDate(selSleep.date_str)})</span><span class="det-right"><button class="fs-btn" id="hypno-fs-btn" style="padding:1px 7px; font-size:11px;">⤢</button><span>▾</span></span></summary>
-                <div class="det-body">
-                  <div class="tpills" style="margin-bottom:6px;">
-                    <button class="tpill ${this._showSleepHr ? "on" : ""}" id="hypno-hr-btn" style="color:${hrCol};">${this._showSleepHr ? "✓ " : "+ "}❤️ ${tr(h, "sleep_hr")}</button>
-                    <button class="tpill ${this._showSleepResp ? "on" : ""}" id="hypno-resp-btn" style="color:${rpCol};">${this._showSleepResp ? "✓ " : "+ "}🫁 ${tr(h, "sleep_resp")}</button>
-                  </div>
-                  <div id="hypno-svg-box" style="min-height:90px;">${renderSkeletonHtml(2)}</div>
-                </div>
-               </details>`
+            <summary><span class="det-left">🌙 ${tr(h, "sleep_hypno")} (${fmtShortDate(selSleep.date_str)})</span><span class="det-right"><button class="fs-btn" id="hypno-fs-btn" style="padding:1px 7px; font-size:11px;">⤢</button><span>▾</span></span></summary>
+            <div class="det-body">
+              <div class="tpills" style="margin-bottom:6px;">
+                <button class="tpill ${this._showSleepHr ? "on" : ""}" id="hypno-hr-btn" style="color:${hrCol};">${this._showSleepHr ? "✓ " : "+ "}❤️ ${tr(h, "sleep_hr")}</button>
+                <button class="tpill ${this._showSleepResp ? "on" : ""}" id="hypno-resp-btn" style="color:${rpCol};">${this._showSleepResp ? "✓ " : "+ "}🫁 ${tr(h, "sleep_resp")}</button>
+              </div>
+              <div id="hypno-svg-box" style="min-height:90px;">${renderSkeletonHtml(2)}</div>
+            </div>
+           </details>`
             : "";
-        return `<div class="sleep-detail"><div class="sec-h" style="margin-bottom:4px;"><span>${tr(h, "night_of")} ${fmtShortDate(selSleep.date_str)} (${selSleep.sleep_start || "?"} → ${selSleep.sleep_end || "?"})</span><span style="display:flex; align-items:center; gap:6px;"><strong>${fmtHm(selSleep.sleep_total_min)}</strong>${selSleep.sleep_score ? ` • ${tr(h, "score_short")} ${selSleep.sleep_score} ${renderContextPill(getMetricBadge(h, "sleep_score", selSleep.sleep_score))}` : ""} ${navBtns}</span></div><div class="sleep-bar"><div style="width:${(dp / tot) * 100}%; background:${cDp};"></div><div style="width:${(lt / tot) * 100}%; background:${cLt};"></div><div style="width:${(rm / tot) * 100}%; background:${cRm};"></div><div style="width:${(wk / tot) * 100}%; background:${cWk};"></div></div><div class="sleep-leg"><span><i class="dot" style="background:${cDp}"></i>${tr(h, "deep")}: ${fmtHm(dp)}</span><span><i class="dot" style="background:${cLt}"></i>${tr(h, "light")}: ${fmtHm(lt)}</span><span><i class="dot" style="background:${cRm}"></i>${tr(h, "rem")}: ${fmtHm(rm)}</span><span><i class="dot" style="background:${cWk}"></i>${tr(h, "awake")}: ${wk}m</span></div>${hypnoPanel}</div>`;
+        return `<div class="sleep-detail"><div class="sec-h" style="margin-bottom:4px;"><span>${tr(h, "night_of")} ${fmtShortDate(selSleep.date_str)} (${selSleep.sleep_start || "?"} → ${selSleep.sleep_end || "?"})</span><span style="display:flex; align-items:center; gap:6px;"><strong>${fmtHm(selSleep.sleep_total_min)}</strong>${selSleep.sleep_score ? ` • ${tr(h, "score_short")} ${selSleep.sleep_score} ${renderContextPill(getMetricBadge(h, "sleep_score", selSleep.sleep_score))}` : ""} ${navBtns}</span></div><div class="sleep-bar"><div style="width:${(dp / tot) * 100}%; background:${cDp};"></div><div style="width:${(lt / tot) * 100}%; background:${cLt};"></div><div style="width:${(rm / tot) * 100}%; background:${cRm};"></div><div style="width:${(wk / tot) * 100}%; background:${cWk};"></div></div><div class="sleep-leg"><span><i class="dot" style="background:${cDp}"></i>${tr(h, "deep")}: ${fmtHm(dp)}</span><span><i class="dot" style="background:${cLt}"></i>${tr(h, "light")}: ${fmtHm(lt)}</span><span><i class="dot" style="background:${cRm}"></i>${tr(h, "rem")}: ${fmtHm(rm)}</span><span><i class="dot" style="background:${cWk}"></i>${tr(h, "awake")}: ${wk}m</span>${hypHtml}</div>${hypnoPanel}</div>`;
     }
 
     async _drawHypnoBox(box, selSleep, large = false) {

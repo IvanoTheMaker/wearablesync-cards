@@ -406,6 +406,7 @@ class WearableSyncBiometricsCard extends HTMLElement {
             },
             { key: "pai_total", label: isXiaomi ? tr(h, "vitality") : tr(h, "pai"), color: "#ec4899", fmt: (v) => `${v}` },
             { key: "sleep_score", label: tr(h, "sleep_score"), color: "#6366f1", fmt: (v) => `${Math.round(v)}` },
+            { key: "sleep_hypopnea", label: tr(h, "hypopnea"), color: "#f43f5e", fmt: (v) => `${v} ${tr(h, "hypopnea_unit")}` },
             { key: "spo2", label: tr(h, "spo2"), color: "#14b8a6", fmt: (v) => `${Math.round(v)}%` },
         ];
     }
@@ -609,19 +610,22 @@ class WearableSyncBiometricsCard extends HTMLElement {
         const cWk = themeColor("#f59e0b", this._style);
         const hrCol = themeColor("#f43f5e", this._style);
         const rpCol = themeColor("#22c55e", this._style);
+        const hypHtml = selSleep.sleep_hypopnea != null
+            ? `<span><i class="dot" style="background:${hrCol}"></i>${tr(h, "hypopnea")}: ${selSleep.sleep_hypopnea} ${tr(h, "hypopnea_unit")}</span>`
+            : "";
         const hypnoPanel = includeHypno
             ? `<details class="bio-det" id="det-hypno" style="margin-top:10px; margin-bottom:0;" ${this._openHypno ? "open" : ""}>
-                <summary><span class="det-left">🌙 ${tr(h, "sleep_hypno")} (${fmtShortDate(selSleep.date_str)})</span><span class="det-right"><button class="fs-btn" id="hypno-fs-btn" style="padding:1px 7px; font-size:11px;">⤢</button><span>▾</span></span></summary>
-                <div class="det-body">
-                  <div class="tpills" style="margin-bottom:6px;">
-                    <button class="tpill ${this._showSleepHr ? "on" : ""}" id="hypno-hr-btn" style="color:${hrCol};">${this._showSleepHr ? "✓ " : "+ "}❤️ ${tr(h, "sleep_hr")}</button>
-                    <button class="tpill ${this._showSleepResp ? "on" : ""}" id="hypno-resp-btn" style="color:${rpCol};">${this._showSleepResp ? "✓ " : "+ "}🫁 ${tr(h, "sleep_resp")}</button>
-                  </div>
-                  <div id="hypno-svg-box" style="min-height:90px;">${renderSkeletonHtml(2)}</div>
-                </div>
-               </details>`
+            <summary><span class="det-left">🌙 ${tr(h, "sleep_hypno")} (${fmtShortDate(selSleep.date_str)})</span><span class="det-right"><button class="fs-btn" id="hypno-fs-btn" style="padding:1px 7px; font-size:11px;">⤢</button><span>▾</span></span></summary>
+            <div class="det-body">
+              <div class="tpills" style="margin-bottom:6px;">
+                <button class="tpill ${this._showSleepHr ? "on" : ""}" id="hypno-hr-btn" style="color:${hrCol};">${this._showSleepHr ? "✓ " : "+ "}❤️ ${tr(h, "sleep_hr")}</button>
+                <button class="tpill ${this._showSleepResp ? "on" : ""}" id="hypno-resp-btn" style="color:${rpCol};">${this._showSleepResp ? "✓ " : "+ "}🫁 ${tr(h, "sleep_resp")}</button>
+              </div>
+              <div id="hypno-svg-box" style="min-height:90px;">${renderSkeletonHtml(2)}</div>
+            </div>
+           </details>`
             : "";
-        return `<div class="sleep-detail"><div class="sec-h" style="margin-bottom:4px;"><span>${tr(h, "night_of")} ${fmtShortDate(selSleep.date_str)} (${selSleep.sleep_start || "?"} → ${selSleep.sleep_end || "?"})</span><span style="display:flex; align-items:center; gap:6px;"><strong>${fmtHm(selSleep.sleep_total_min)}</strong>${selSleep.sleep_score ? ` • ${tr(h, "score_short")} ${selSleep.sleep_score} ${renderContextPill(getMetricBadge(h, "sleep_score", selSleep.sleep_score))}` : ""} ${navBtns}</span></div><div class="sleep-bar"><div style="width:${(dp / tot) * 100}%; background:${cDp};"></div><div style="width:${(lt / tot) * 100}%; background:${cLt};"></div><div style="width:${(rm / tot) * 100}%; background:${cRm};"></div><div style="width:${(wk / tot) * 100}%; background:${cWk};"></div></div><div class="sleep-leg"><span><i class="dot" style="background:${cDp}"></i>${tr(h, "deep")}: ${fmtHm(dp)}</span><span><i class="dot" style="background:${cLt}"></i>${tr(h, "light")}: ${fmtHm(lt)}</span><span><i class="dot" style="background:${cRm}"></i>${tr(h, "rem")}: ${fmtHm(rm)}</span><span><i class="dot" style="background:${cWk}"></i>${tr(h, "awake")}: ${wk}m</span></div>${hypnoPanel}</div>`;
+        return `<div class="sleep-detail"><div class="sec-h" style="margin-bottom:4px;"><span>${tr(h, "night_of")} ${fmtShortDate(selSleep.date_str)} (${selSleep.sleep_start || "?"} → ${selSleep.sleep_end || "?"})</span><span style="display:flex; align-items:center; gap:6px;"><strong>${fmtHm(selSleep.sleep_total_min)}</strong>${selSleep.sleep_score ? ` • ${tr(h, "score_short")} ${selSleep.sleep_score} ${renderContextPill(getMetricBadge(h, "sleep_score", selSleep.sleep_score))}` : ""} ${navBtns}</span></div><div class="sleep-bar"><div style="width:${(dp / tot) * 100}%; background:${cDp};"></div><div style="width:${(lt / tot) * 100}%; background:${cLt};"></div><div style="width:${(rm / tot) * 100}%; background:${cRm};"></div><div style="width:${(wk / tot) * 100}%; background:${cWk};"></div></div><div class="sleep-leg"><span><i class="dot" style="background:${cDp}"></i>${tr(h, "deep")}: ${fmtHm(dp)}</span><span><i class="dot" style="background:${cLt}"></i>${tr(h, "light")}: ${fmtHm(lt)}</span><span><i class="dot" style="background:${cRm}"></i>${tr(h, "rem")}: ${fmtHm(rm)}</span><span><i class="dot" style="background:${cWk}"></i>${tr(h, "awake")}: ${wk}m</span>${hypHtml}</div>${hypnoPanel}</div>`;
     }
 
     async _drawHypnoBox(box, selSleep, large = false) {
