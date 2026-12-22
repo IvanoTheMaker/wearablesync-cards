@@ -3,7 +3,7 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/default)
 [![GitHub Release](https://img.shields.io/github/v/release/IvanoTheMaker/wearablesync-cards?style=for-the-badge&color=10B981)](https://github.com/IvanoTheMaker/wearablesync-cards/releases)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge)](https://www.gnu.org/licenses/agpl-3.0)
-<a href="https://www.buymeacoffee.com/ivanomemins" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 40px !important;width: 100px !important;" ></a>
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/ivanomemins)
 
 A suite of **6 high-density, modular custom Lovelace cards** built for Home Assistant, designed to display health, recovery, and workout telemetry synced via **[WearableSync](https://github.com/IvanoTheMaker/ha-wearablesync)** (Zepp/Amazfit, Garmin Connect, and Xiaomi Mi Fitness).
 
