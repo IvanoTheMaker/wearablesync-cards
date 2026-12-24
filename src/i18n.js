@@ -72,6 +72,7 @@ const LANG_DICT = {
         retry: "Retry", no_workouts: "No workouts synced yet", updated: "Updated", data_of: "Data from",
         cal_title: "Activity Calendar", cal_workouts: "Show workouts", cal_steps: "Show step goal", cal_sleep: "Show sleep",
         cal_scale: "Show weigh-ins", cal_no_data: "No data recorded for this day", cal_avg_steps: "avg steps", cal_avg_sleep: "avg sleep", cal_day_detail: "Show daily details",
+        intervals_title: "Intervals", target_col: "Target", tpl_work: "Work", tpl_rest: "Rest",
     },
     it: {
         loading: "Caricamento WearableSync...", api_error: "Errore API WearableSync.", close: "Chiudi", refresh: "Aggiorna",
@@ -144,6 +145,7 @@ const LANG_DICT = {
         retry: "Riprova", no_workouts: "Nessun allenamento sincronizzato", updated: "Aggiornato", data_of: "Dati del",
         cal_title: "Calendario Attività", cal_workouts: "Mostra allenamenti", cal_steps: "Mostra obiettivo passi", cal_sleep: "Mostra sonno",
         cal_scale: "Mostra pesate", cal_no_data: "Nessun dato registrato per questo giorno", cal_avg_steps: "media passi", cal_avg_sleep: "sonno medio", cal_day_detail: "Mostra dettagli giornalieri",
+        intervals_title: "Intervalli", target_col: "Obiettivo", tpl_work: "Lavoro", tpl_rest: "Riposo",
     },
     de: {
         loading: "WearableSync wird geladen...", api_error: "WearableSync API-Fehler.", close: "Schließen", refresh: "Aktualisieren",
@@ -216,6 +218,7 @@ const LANG_DICT = {
         retry: "Erneut versuchen", no_workouts: "Noch keine Trainings", updated: "Aktualisiert", data_of: "Daten vom",
         cal_title: "Aktivitätskalender", cal_workouts: "Trainings anzeigen", cal_steps: "Schrittziel anzeigen", cal_sleep: "Schlaf anzeigen",
         cal_scale: "Wiegedaten anzeigen", cal_no_data: "Keine Daten für diesen Tag", cal_avg_steps: "Ø Schritte", cal_avg_sleep: "Ø Schlaf", cal_day_detail: "Tagesdetails anzeigen",
+        intervals_title: "Intervalle", target_col: "Ziel", tpl_work: "Training", tpl_rest: "Pause",
     },
     fr: {
         loading: "Chargement WearableSync...", api_error: "Erreur API WearableSync.", close: "Fermer", refresh: "Actualiser",
@@ -288,6 +291,7 @@ const LANG_DICT = {
         retry: "Réessayer", no_workouts: "Aucune séance synchronisée", updated: "Mis à jour", data_of: "Données du",
         cal_title: "Calendrier d'activité", cal_workouts: "Afficher séances", cal_steps: "Objectif de pas", cal_sleep: "Afficher sommeil",
         cal_scale: "Afficher pesées", cal_no_data: "Aucune donnée pour ce jour", cal_avg_steps: "pas moy.", cal_avg_sleep: "sommeil moy.", cal_day_detail: "Afficher détails du jour",
+        intervals_title: "Intervalles", target_col: "Objectif", tpl_work: "Effort", tpl_rest: "Repos",
     },
     es: {
         loading: "Cargando WearableSync...", api_error: "Error de API WearableSync.", close: "Cerrar", refresh: "Actualizar",
@@ -360,6 +364,7 @@ const LANG_DICT = {
         retry: "Reintentar", no_workouts: "Sin entrenamientos sincronizados", updated: "Actualizado", data_of: "Datos del",
         cal_title: "Calendario de Actividad", cal_workouts: "Mostrar entrenos", cal_steps: "Objetivo de pasos", cal_sleep: "Mostrar sueño",
         cal_scale: "Mostrar pesajes", cal_no_data: "Sin datos para este día", cal_avg_steps: "pasos med.", cal_avg_sleep: "sueño med.", cal_day_detail: "Mostrar detalles diarios",
+        intervals_title: "Intervalos", target_col: "Objetivo", tpl_work: "Trabajo", tpl_rest: "Descanso",
     },
 };
 

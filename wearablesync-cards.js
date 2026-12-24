@@ -331,6 +331,7 @@ const LANG_DICT = {
         retry: "Retry", no_workouts: "No workouts synced yet", updated: "Updated", data_of: "Data from",
         cal_title: "Activity Calendar", cal_workouts: "Show workouts", cal_steps: "Show step goal", cal_sleep: "Show sleep",
         cal_scale: "Show weigh-ins", cal_no_data: "No data recorded for this day", cal_avg_steps: "avg steps", cal_avg_sleep: "avg sleep", cal_day_detail: "Show daily details",
+        intervals_title: "Intervals", target_col: "Target", tpl_work: "Work", tpl_rest: "Rest",
     },
     it: {
         loading: "Caricamento WearableSync...", api_error: "Errore API WearableSync.", close: "Chiudi", refresh: "Aggiorna",
@@ -403,6 +404,7 @@ const LANG_DICT = {
         retry: "Riprova", no_workouts: "Nessun allenamento sincronizzato", updated: "Aggiornato", data_of: "Dati del",
         cal_title: "Calendario Attività", cal_workouts: "Mostra allenamenti", cal_steps: "Mostra obiettivo passi", cal_sleep: "Mostra sonno",
         cal_scale: "Mostra pesate", cal_no_data: "Nessun dato registrato per questo giorno", cal_avg_steps: "media passi", cal_avg_sleep: "sonno medio", cal_day_detail: "Mostra dettagli giornalieri",
+        intervals_title: "Intervalli", target_col: "Obiettivo", tpl_work: "Lavoro", tpl_rest: "Riposo",
     },
     de: {
         loading: "WearableSync wird geladen...", api_error: "WearableSync API-Fehler.", close: "Schließen", refresh: "Aktualisieren",
@@ -475,6 +477,7 @@ const LANG_DICT = {
         retry: "Erneut versuchen", no_workouts: "Noch keine Trainings", updated: "Aktualisiert", data_of: "Daten vom",
         cal_title: "Aktivitätskalender", cal_workouts: "Trainings anzeigen", cal_steps: "Schrittziel anzeigen", cal_sleep: "Schlaf anzeigen",
         cal_scale: "Wiegedaten anzeigen", cal_no_data: "Keine Daten für diesen Tag", cal_avg_steps: "Ø Schritte", cal_avg_sleep: "Ø Schlaf", cal_day_detail: "Tagesdetails anzeigen",
+        intervals_title: "Intervalle", target_col: "Ziel", tpl_work: "Training", tpl_rest: "Pause",
     },
     fr: {
         loading: "Chargement WearableSync...", api_error: "Erreur API WearableSync.", close: "Fermer", refresh: "Actualiser",
@@ -547,6 +550,7 @@ const LANG_DICT = {
         retry: "Réessayer", no_workouts: "Aucune séance synchronisée", updated: "Mis à jour", data_of: "Données du",
         cal_title: "Calendrier d'activité", cal_workouts: "Afficher séances", cal_steps: "Objectif de pas", cal_sleep: "Afficher sommeil",
         cal_scale: "Afficher pesées", cal_no_data: "Aucune donnée pour ce jour", cal_avg_steps: "pas moy.", cal_avg_sleep: "sommeil moy.", cal_day_detail: "Afficher détails du jour",
+        intervals_title: "Intervalles", target_col: "Objectif", tpl_work: "Effort", tpl_rest: "Repos",
     },
     es: {
         loading: "Cargando WearableSync...", api_error: "Error de API WearableSync.", close: "Cerrar", refresh: "Actualizar",
@@ -619,6 +623,7 @@ const LANG_DICT = {
         retry: "Reintentar", no_workouts: "Sin entrenamientos sincronizados", updated: "Actualizado", data_of: "Datos del",
         cal_title: "Calendario de Actividad", cal_workouts: "Mostrar entrenos", cal_steps: "Objetivo de pasos", cal_sleep: "Mostrar sueño",
         cal_scale: "Mostrar pesajes", cal_no_data: "Sin datos para este día", cal_avg_steps: "pasos med.", cal_avg_sleep: "sueño med.", cal_day_detail: "Mostrar detalles diarios",
+        intervals_title: "Intervalos", target_col: "Objetivo", tpl_work: "Trabajo", tpl_rest: "Descanso",
     },
 };
 
@@ -1120,21 +1125,21 @@ const FALLBACK_SPORT_OPTIONS = [
     ["14", "Pool Swimming"],
 ];
 
-let _sportOptionsCache = null;
-let _sportOptionsTime = 0;
-let _sportOptionsLang = null;
-let _sportOptionsPromise = null;
+const _sportOptionsCacheMap = new Map();
+const _sportOptionsPromiseMap = new Map();
 
-async function loadSportFilterOptions(hass, force = false) {
+async function loadSportFilterOptions(hass, force = false, account = "") {
     if (!hass) return [["all", tr(hass, "all_sports")], ...FALLBACK_SPORT_OPTIONS];
     const lang = getLang(hass);
-    const isFresh = _sportOptionsCache && _sportOptionsLang === lang && (Date.now() - _sportOptionsTime < 60000);
-    if (!force && isFresh) return _sportOptionsCache;
-    if (!force && _sportOptionsPromise) return _sportOptionsPromise;
+    const acc = String(account || "").trim();
+    const cacheKey = `${lang}::${acc}`;
+    const cached = _sportOptionsCacheMap.get(cacheKey);
+    if (!force && cached && (Date.now() - cached.time < 60000)) return cached.opts;
+    if (!force && _sportOptionsPromiseMap.has(cacheKey)) return _sportOptionsPromiseMap.get(cacheKey);
 
-    _sportOptionsPromise = (async () => {
+    const p = (async () => {
         try {
-            const res = await hass.callApi("GET", "wearablesync/workouts?limit=1000");
+            const res = await hass.callApi("GET", withAccount("wearablesync/workouts?limit=1000", acc));
             const workouts = res?.workouts || [];
             const seen = new Map();
             const counts = new Map();
@@ -1152,20 +1157,20 @@ async function loadSportFilterOptions(hass, force = false) {
                         const sp = getSportVisual(tid, info.name, info.gear);
                         return [tid, `${sp.icon} ${trSport(hass, info.name)} (${counts.get(tid)})`];
                     });
-                _sportOptionsCache = [["all", `${tr(hass, "all_sports")} (${workouts.length})`], ...dynamic];
-                _sportOptionsTime = Date.now();
-                _sportOptionsLang = lang;
-                return _sportOptionsCache;
+                const opts = [["all", `${tr(hass, "all_sports")} (${workouts.length})`], ...dynamic];
+                _sportOptionsCacheMap.set(cacheKey, { opts, time: Date.now() });
+                return opts;
             }
         } catch (e) {
             console.warn("WearableSync: impossibile caricare gli sport dinamici, uso fallback", e);
         } finally {
-            _sportOptionsPromise = null;
+            _sportOptionsPromiseMap.delete(cacheKey);
         }
         return [["all", tr(hass, "all_sports")], ...FALLBACK_SPORT_OPTIONS];
     })();
 
-    return _sportOptionsPromise;
+    _sportOptionsPromiseMap.set(cacheKey, p);
+    return p;
 }
 
 function buildSportOptionsHtml(hass, options, selectedVal) {
@@ -2740,6 +2745,37 @@ class WearableSyncWorkoutCard extends HTMLElement {
                <div style="max-height:300px; overflow-y:auto;"><table class="set-tbl"><tr><th>#</th><th>${tr(h, "exercise_col")}</th><th>${tr(h, "reps_lbl")}</th><th>${tr(h, "weight_lbl_s")}</th><th>${tr(h, "hr_col")}</th><th>${tr(h, "time_col")}</th></tr>${rowsHtml}</table></div>`);
             }
         }
+        const hasStrengthSets = !!(sd && sd.sets && sd.sets.length);
+        if (!hasStrengthSets && (cfg.show_strength || cfg.show_laps) && d.intervals?.length) {
+            const escHtml = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const workCol = themeColor("#10b981", st);
+            const restCol = themeColor("#f59e0b", st);
+            const workS = d.intervals.filter((x) => x.phase !== "rest").reduce((a, b) => a + (Number(b.duration_s) || 0), 0);
+            const restS = d.intervals.filter((x) => x.phase === "rest").reduce((a, b) => a + (Number(b.duration_s) || 0), 0);
+            const sumTxt = `${tr(h, "tpl_work")}: ${fmtDur(workS)} • ${tr(h, "tpl_rest")}: ${fmtDur(restS)}`;
+            const rowsHtml = d.intervals.map((iv) => {
+                const isRest = iv.phase === "rest";
+                const pCol = isRest ? restCol : workCol;
+                const pLbl = isRest ? tr(h, "tpl_rest") : tr(h, "tpl_work");
+                const calStr = iv.calories > 0 ? Number(iv.calories).toFixed(1) : "-";
+                return `<tr>
+                  <td>${iv.index}</td>
+                  <td><strong style="margin-right:5px;">${escHtml(iv.name || pLbl)}</strong><span style="font-size:10px; padding:1px 6px; border-radius:999px; background:${pCol}22; color:${pCol}; border:1px solid ${pCol}44; white-space:nowrap;">${pLbl}</span></td>
+                  <td style="color:var(--secondary-text-color); white-space:nowrap;">${escHtml(iv.target || "-")}</td>
+                  <td style="white-space:nowrap;">${iv.duration_str || fmtDur(iv.duration_s)}</td>
+                  <td>${iv.avg_hr || "-"}</td>
+                  <td>${calStr}</td>
+                </tr>`;
+            }).join("");
+            addSec(`
+              <div class="sec-head"><span class="sec-title">${tr(h, "intervals_title")} (${d.intervals.length})</span><span style="font-size:11px; color:var(--secondary-text-color);">${sumTxt}</span></div>
+              <div style="max-height:320px; overflow:auto; -webkit-overflow-scrolling:touch;">
+                <table class="set-tbl">
+                  <tr><th>#</th><th>${tr(h, "exercise_col")}</th><th>${tr(h, "target_col")}</th><th>${tr(h, "time_col")}</th><th>${tr(h, "hr_col")}</th><th>kcal</th></tr>
+                  ${rowsHtml}
+                </table>
+              </div>`);
+        }
         if (cfg.show_laps && d.laps?.length) addSec("", (el) => this._renderLapsInto(el, d));
     }
 
@@ -2956,7 +2992,7 @@ class WearableSyncWorkoutCardEditor extends HTMLElement {
         if (!this._hass || this._sportsLoaded || this._sportsLoading) return;
         this._sportsLoading = true;
         try {
-            const opts = await loadSportFilterOptions(this._hass);
+            const opts = await loadSportFilterOptions(this._hass, false, this._config.account || "");
             this._sportOptions = opts;
             this._sportsLoaded = true;
             const sel = this.shadowRoot?.getElementById("sport_filter");
@@ -3184,7 +3220,7 @@ class WearableSyncStatsCard extends HTMLElement {
                 if (!seen.has(k)) seen.set(k, w.sport_name.split(" - ")[0]);
                 if (w.year > 0) years.add(w.year);
             });
-            const opts = await loadSportFilterOptions(this._hass);
+            const opts = await loadSportFilterOptions(this._hass, false, acc);
             spSel.innerHTML = buildSportOptionsHtml(this._hass, opts, this._sportFilter);
             spSel.value = seen.has(this._sportFilter) ? this._sportFilter : "all";
             this._years = Array.from(years).sort((a, b) => b - a);
@@ -3325,7 +3361,7 @@ class WearableSyncStatsCard extends HTMLElement {
                 const gDist = imp ? (g.distance_km * 0.621371).toFixed(1) : g.distance_km;
                 const gTarg = g.target_km ? (imp ? Math.round(g.target_km * 0.621371) : g.target_km) : null;
                 const rightTxt = gTarg ? `${gDist} / ${gTarg} ${unitLbl} (${g.wear_pct}%)` : `${gDist} ${unitLbl}`;
-                const isBikeGear = (this._allWorkouts || []).some((w) => w.gear_name === g.brand_model && isBikeWorkout(w.type_id, ""));
+                const isBikeGear = isBikeWorkout(0, g.brand_model) || (this._allWorkouts || []).some((w) => w.gear_name === g.brand_model && isBikeWorkout(w.type_id, ""));
                 const gIco = isBikeGear ? "🚲" : "👟";
                 const subParts = [`${g.total_count} ${tr(h, "runs")}`];
                 if (g.remaining_km != null) subParts.push(`${fmtDist(g.remaining_km, imp)} ${tr(h, "km_left")}`);
@@ -3409,7 +3445,7 @@ class WearableSyncStatsCardEditor extends HTMLElement {
         if (!this._hass || this._sportsLoaded || this._sportsLoading) return;
         this._sportsLoading = true;
         try {
-            const opts = await loadSportFilterOptions(this._hass);
+            const opts = await loadSportFilterOptions(this._hass, false, this._config.account || "");
             this._sportOptions = opts;
             this._sportsLoaded = true;
             const sel = this.shadowRoot?.getElementById("sport_filter");
@@ -3437,8 +3473,13 @@ class WearableSyncStatsCardEditor extends HTMLElement {
         <label class="row" style="cursor:pointer;"><span>${tr(h, "gear_title")}</span><input type="checkbox" id="show_gears" ${c.show_gears ? "checked" : ""}/></label>
         <label class="row" style="cursor:pointer;"><span>${tr(h, "sessions")}</span><input type="checkbox" id="show_list" ${c.show_list ? "checked" : ""}/></label>
       </div>`;
-        ["account", "theme_style", "device_icon", "unit_system", "sport_filter", "default_period"].forEach((id) => this.shadowRoot.getElementById(id).addEventListener("change", (e) => this._emit({ ...this._config, [id]: e.target.value })));
-        this.shadowRoot.getElementById("list_limit").addEventListener("change", (e) => this._emit({ ...this._config, list_limit: Number(e.target.value) }));
+        ["account", "theme_style", "device_icon", "unit_system", "sport_filter", "default_period"].forEach((id) => this.shadowRoot.getElementById(id).addEventListener("change", (e) => {
+            this._emit({ ...this._config, [id]: e.target.value });
+            if (id === "account") {
+                this._sportsLoaded = false;
+                this._ensureSportOptions();
+            }
+        }));
         ["show_style_switcher", "hide_controls", "show_chart", "show_gears", "show_list"].forEach((id) => this.shadowRoot.getElementById(id).addEventListener("change", (e) => this._emit({ ...this._config, [id]: e.target.checked })));
     }
 }
@@ -5290,7 +5331,7 @@ class WearableSyncCalendarCardEditor extends HTMLElement {
         if (!this._hass || this._sportsLoaded || this._sportsLoading) return;
         this._sportsLoading = true;
         try {
-            const opts = await loadSportFilterOptions(this._hass);
+            const opts = await loadSportFilterOptions(this._hass, false, this._config.account || "");
             this._sportOptions = opts;
             this._sportsLoaded = true;
             const sel = this.shadowRoot?.getElementById("sport_filter");

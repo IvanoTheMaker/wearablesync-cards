@@ -817,6 +817,37 @@ class WearableSyncWorkoutCard extends HTMLElement {
                <div style="max-height:300px; overflow-y:auto;"><table class="set-tbl"><tr><th>#</th><th>${tr(h, "exercise_col")}</th><th>${tr(h, "reps_lbl")}</th><th>${tr(h, "weight_lbl_s")}</th><th>${tr(h, "hr_col")}</th><th>${tr(h, "time_col")}</th></tr>${rowsHtml}</table></div>`);
             }
         }
+        const hasStrengthSets = !!(sd && sd.sets && sd.sets.length);
+        if (!hasStrengthSets && (cfg.show_strength || cfg.show_laps) && d.intervals?.length) {
+            const escHtml = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            const workCol = themeColor("#10b981", st);
+            const restCol = themeColor("#f59e0b", st);
+            const workS = d.intervals.filter((x) => x.phase !== "rest").reduce((a, b) => a + (Number(b.duration_s) || 0), 0);
+            const restS = d.intervals.filter((x) => x.phase === "rest").reduce((a, b) => a + (Number(b.duration_s) || 0), 0);
+            const sumTxt = `${tr(h, "tpl_work")}: ${fmtDur(workS)} • ${tr(h, "tpl_rest")}: ${fmtDur(restS)}`;
+            const rowsHtml = d.intervals.map((iv) => {
+                const isRest = iv.phase === "rest";
+                const pCol = isRest ? restCol : workCol;
+                const pLbl = isRest ? tr(h, "tpl_rest") : tr(h, "tpl_work");
+                const calStr = iv.calories > 0 ? Number(iv.calories).toFixed(1) : "-";
+                return `<tr>
+                  <td>${iv.index}</td>
+                  <td><strong style="margin-right:5px;">${escHtml(iv.name || pLbl)}</strong><span style="font-size:10px; padding:1px 6px; border-radius:999px; background:${pCol}22; color:${pCol}; border:1px solid ${pCol}44; white-space:nowrap;">${pLbl}</span></td>
+                  <td style="color:var(--secondary-text-color); white-space:nowrap;">${escHtml(iv.target || "-")}</td>
+                  <td style="white-space:nowrap;">${iv.duration_str || fmtDur(iv.duration_s)}</td>
+                  <td>${iv.avg_hr || "-"}</td>
+                  <td>${calStr}</td>
+                </tr>`;
+            }).join("");
+            addSec(`
+              <div class="sec-head"><span class="sec-title">${tr(h, "intervals_title")} (${d.intervals.length})</span><span style="font-size:11px; color:var(--secondary-text-color);">${sumTxt}</span></div>
+              <div style="max-height:320px; overflow:auto; -webkit-overflow-scrolling:touch;">
+                <table class="set-tbl">
+                  <tr><th>#</th><th>${tr(h, "exercise_col")}</th><th>${tr(h, "target_col")}</th><th>${tr(h, "time_col")}</th><th>${tr(h, "hr_col")}</th><th>kcal</th></tr>
+                  ${rowsHtml}
+                </table>
+              </div>`);
+        }
         if (cfg.show_laps && d.laps?.length) addSec("", (el) => this._renderLapsInto(el, d));
     }
 
@@ -1033,7 +1064,7 @@ class WearableSyncWorkoutCardEditor extends HTMLElement {
         if (!this._hass || this._sportsLoaded || this._sportsLoading) return;
         this._sportsLoading = true;
         try {
-            const opts = await loadSportFilterOptions(this._hass);
+            const opts = await loadSportFilterOptions(this._hass, false, this._config.account || "");
             this._sportOptions = opts;
             this._sportsLoaded = true;
             const sel = this.shadowRoot?.getElementById("sport_filter");

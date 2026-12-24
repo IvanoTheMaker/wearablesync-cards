@@ -303,21 +303,21 @@ const FALLBACK_SPORT_OPTIONS = [
     ["14", "Pool Swimming"],
 ];
 
-let _sportOptionsCache = null;
-let _sportOptionsTime = 0;
-let _sportOptionsLang = null;
-let _sportOptionsPromise = null;
+const _sportOptionsCacheMap = new Map();
+const _sportOptionsPromiseMap = new Map();
 
-export async function loadSportFilterOptions(hass, force = false) {
+export async function loadSportFilterOptions(hass, force = false, account = "") {
     if (!hass) return [["all", tr(hass, "all_sports")], ...FALLBACK_SPORT_OPTIONS];
     const lang = getLang(hass);
-    const isFresh = _sportOptionsCache && _sportOptionsLang === lang && (Date.now() - _sportOptionsTime < 60000);
-    if (!force && isFresh) return _sportOptionsCache;
-    if (!force && _sportOptionsPromise) return _sportOptionsPromise;
+    const acc = String(account || "").trim();
+    const cacheKey = `${lang}::${acc}`;
+    const cached = _sportOptionsCacheMap.get(cacheKey);
+    if (!force && cached && (Date.now() - cached.time < 60000)) return cached.opts;
+    if (!force && _sportOptionsPromiseMap.has(cacheKey)) return _sportOptionsPromiseMap.get(cacheKey);
 
-    _sportOptionsPromise = (async () => {
+    const p = (async () => {
         try {
-            const res = await hass.callApi("GET", "wearablesync/workouts?limit=1000");
+            const res = await hass.callApi("GET", withAccount("wearablesync/workouts?limit=1000", acc));
             const workouts = res?.workouts || [];
             const seen = new Map();
             const counts = new Map();
@@ -335,20 +335,20 @@ export async function loadSportFilterOptions(hass, force = false) {
                         const sp = getSportVisual(tid, info.name, info.gear);
                         return [tid, `${sp.icon} ${trSport(hass, info.name)} (${counts.get(tid)})`];
                     });
-                _sportOptionsCache = [["all", `${tr(hass, "all_sports")} (${workouts.length})`], ...dynamic];
-                _sportOptionsTime = Date.now();
-                _sportOptionsLang = lang;
-                return _sportOptionsCache;
+                const opts = [["all", `${tr(hass, "all_sports")} (${workouts.length})`], ...dynamic];
+                _sportOptionsCacheMap.set(cacheKey, { opts, time: Date.now() });
+                return opts;
             }
         } catch (e) {
             console.warn("WearableSync: impossibile caricare gli sport dinamici, uso fallback", e);
         } finally {
-            _sportOptionsPromise = null;
+            _sportOptionsPromiseMap.delete(cacheKey);
         }
         return [["all", tr(hass, "all_sports")], ...FALLBACK_SPORT_OPTIONS];
     })();
 
-    return _sportOptionsPromise;
+    _sportOptionsPromiseMap.set(cacheKey, p);
+    return p;
 }
 
 export function buildSportOptionsHtml(hass, options, selectedVal) {

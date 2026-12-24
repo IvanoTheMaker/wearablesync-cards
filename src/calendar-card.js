@@ -557,7 +557,7 @@ class WearableSyncCalendarCardEditor extends HTMLElement {
         if (!this._hass || this._sportsLoaded || this._sportsLoading) return;
         this._sportsLoading = true;
         try {
-            const opts = await loadSportFilterOptions(this._hass);
+            const opts = await loadSportFilterOptions(this._hass, false, this._config.account || "");
             this._sportOptions = opts;
             this._sportsLoaded = true;
             const sel = this.shadowRoot?.getElementById("sport_filter");

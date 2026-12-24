@@ -211,7 +211,7 @@ class WearableSyncStatsCard extends HTMLElement {
                 if (!seen.has(k)) seen.set(k, w.sport_name.split(" - ")[0]);
                 if (w.year > 0) years.add(w.year);
             });
-            const opts = await loadSportFilterOptions(this._hass);
+            const opts = await loadSportFilterOptions(this._hass, false, acc);
             spSel.innerHTML = buildSportOptionsHtml(this._hass, opts, this._sportFilter);
             spSel.value = seen.has(this._sportFilter) ? this._sportFilter : "all";
             this._years = Array.from(years).sort((a, b) => b - a);
@@ -352,7 +352,7 @@ class WearableSyncStatsCard extends HTMLElement {
                 const gDist = imp ? (g.distance_km * 0.621371).toFixed(1) : g.distance_km;
                 const gTarg = g.target_km ? (imp ? Math.round(g.target_km * 0.621371) : g.target_km) : null;
                 const rightTxt = gTarg ? `${gDist} / ${gTarg} ${unitLbl} (${g.wear_pct}%)` : `${gDist} ${unitLbl}`;
-                const isBikeGear = (this._allWorkouts || []).some((w) => w.gear_name === g.brand_model && isBikeWorkout(w.type_id, ""));
+                const isBikeGear = isBikeWorkout(0, g.brand_model) || (this._allWorkouts || []).some((w) => w.gear_name === g.brand_model && isBikeWorkout(w.type_id, ""));
                 const gIco = isBikeGear ? "🚲" : "👟";
                 const subParts = [`${g.total_count} ${tr(h, "runs")}`];
                 if (g.remaining_km != null) subParts.push(`${fmtDist(g.remaining_km, imp)} ${tr(h, "km_left")}`);
@@ -436,7 +436,7 @@ class WearableSyncStatsCardEditor extends HTMLElement {
         if (!this._hass || this._sportsLoaded || this._sportsLoading) return;
         this._sportsLoading = true;
         try {
-            const opts = await loadSportFilterOptions(this._hass);
+            const opts = await loadSportFilterOptions(this._hass, false, this._config.account || "");
             this._sportOptions = opts;
             this._sportsLoaded = true;
             const sel = this.shadowRoot?.getElementById("sport_filter");
@@ -464,8 +464,13 @@ class WearableSyncStatsCardEditor extends HTMLElement {
         <label class="row" style="cursor:pointer;"><span>${tr(h, "gear_title")}</span><input type="checkbox" id="show_gears" ${c.show_gears ? "checked" : ""}/></label>
         <label class="row" style="cursor:pointer;"><span>${tr(h, "sessions")}</span><input type="checkbox" id="show_list" ${c.show_list ? "checked" : ""}/></label>
       </div>`;
-        ["account", "theme_style", "device_icon", "unit_system", "sport_filter", "default_period"].forEach((id) => this.shadowRoot.getElementById(id).addEventListener("change", (e) => this._emit({ ...this._config, [id]: e.target.value })));
-        this.shadowRoot.getElementById("list_limit").addEventListener("change", (e) => this._emit({ ...this._config, list_limit: Number(e.target.value) }));
+        ["account", "theme_style", "device_icon", "unit_system", "sport_filter", "default_period"].forEach((id) => this.shadowRoot.getElementById(id).addEventListener("change", (e) => {
+            this._emit({ ...this._config, [id]: e.target.value });
+            if (id === "account") {
+                this._sportsLoaded = false;
+                this._ensureSportOptions();
+            }
+        }));
         ["show_style_switcher", "hide_controls", "show_chart", "show_gears", "show_list"].forEach((id) => this.shadowRoot.getElementById(id).addEventListener("change", (e) => this._emit({ ...this._config, [id]: e.target.checked })));
     }
 }
