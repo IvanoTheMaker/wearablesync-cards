@@ -225,7 +225,7 @@ function renderMuscleBodySvg(hass, muscles, style = "zepp") {
       </div>`;
 }
 
-function buildAreaSvg({ id, series, color, colorEnd = null, avgRef, invertY = false, dotsOnly = false, zeroLine = false, style = "zepp", fmtY = (v) => String(Math.round(v)), fmtTip }) {
+function buildAreaSvg({ id, series, color, colorEnd = null, avgRef, invertY = false, dotsOnly = false, zeroLine = false, fixedMin = null, fixedMax = null, dotColorFn = null, style = "zepp", fmtY = (v) => String(Math.round(v)), fmtTip }) {
     if (!series || !series.length) return { html: "", bind() { } };
     const isGlow = style === "cyber" || style === "futuristic", isTech = style === "tech";
     const isSoftArea = isGlow || style === "editorial";
@@ -233,8 +233,8 @@ function buildAreaSvg({ id, series, color, colorEnd = null, avgRef, invertY = fa
     const cEnd = themeColor(colorEnd, style);
     const tickCol = style === "editorial" ? "#78736a" : "#94a3b8";
     const vals = series.map((p) => p.v), minV = Math.min(...vals), maxV = Math.max(...vals), pad = Math.max(1, (maxV - minV) * 0.12);
-    const yMin = dotsOnly ? Math.max(0, Math.floor(minV - pad * 2)) : Math.floor(minV - pad);
-    const yMax = zeroLine ? Math.max(2, Math.ceil(maxV + pad)) : Math.ceil(maxV + pad);
+    const yMin = fixedMin != null ? fixedMin : (dotsOnly ? Math.max(0, Math.floor(minV - pad * 2)) : Math.floor(minV - pad));
+    const yMax = fixedMax != null ? fixedMax : (zeroLine ? Math.max(2, Math.ceil(maxV + pad)) : Math.ceil(maxV + pad));
     const ySpan = Math.max(1, yMax - yMin), maxT = Math.max(1, series[series.length - 1].t);
     const W = 380, H = 148, L = 40, R = 10, T = 10, B = 22, pw = W - L - R, ph = H - T - B;
     const xOf = (t) => L + (t / maxT) * pw;
@@ -250,7 +250,10 @@ function buildAreaSvg({ id, series, color, colorEnd = null, avgRef, invertY = fa
     let bodySvg = "";
     const glowCss = isGlow ? `style="filter:drop-shadow(0 0 4px ${cLine});"` : "";
     if (dotsOnly) {
-        bodySvg = series.map((p) => `<circle cx="${xOf(p.t).toFixed(1)}" cy="${yOf(p.v).toFixed(1)}" r="1.8" fill="${cLine}" ${isGlow ? 'opacity="0.95"' : 'opacity="0.88"'}/>`).join("");
+        bodySvg = series.map((p) => {
+            const dc = dotColorFn ? themeColor(dotColorFn(p.v), style) : cLine;
+            return `<circle cx="${xOf(p.t).toFixed(1)}" cy="${yOf(p.v).toFixed(1)}" r="1.9" fill="${dc}" ${isGlow ? 'opacity="0.95"' : 'opacity="0.9"'}/>`;
+        }).join("");
     } else {
         const baseY = zeroLine ? yOf(0) : T + ph, coords = series.map((p) => [xOf(p.t), yOf(p.v)]);
         const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" ");
@@ -407,8 +410,8 @@ class WearableSyncWorkoutCard extends HTMLElement {
             { key: "hr", label: tr(h, "hr_col"), color: "#ef4444", invert: false, dots: false, fmt: (v) => `${Math.round(v)} bpm` },
             { key: "power", label: tr(h, "power_w"), color: "#f97316", invert: false, dots: false, fmt: (v) => `${Math.round(v)} W` },
             { key: "alt", label: tr(h, "alt_m"), color: "#eab308", invert: false, dots: false, fmt: (v) => fmtAlt(v, imp) },
-            { key: "cadence", label: tr(h, "cadence_spm"), color: "#06b6d4", invert: false, dots: true, fmt: (v) => `${Math.round(v)} spm` },
-            { key: "stride", label: imp ? tr(h, "stride_in") : tr(h, "stride_cm"), color: "#10b981", invert: false, dots: true, fmt: (v) => fmtStride(v, imp) },
+            { key: "cadence", label: tr(h, "cadence_spm"), color: "#06b6d4", dots: true, fixedMin: 0, fixedMax: 220, dotColorFn: (v) => (v < 140 ? "#ef4444" : v < 160 ? "#f59e0b" : v < 175 ? "#10b981" : "#22d3ee"), fmt: (v) => `${Math.round(v)} spm` },
+            { key: "stride", label: imp ? tr(h, "stride_in") : tr(h, "stride_cm"), color: "#10b981", dots: true, fixedMin: 0, fixedMax: 200, dotColorFn: (v) => (v < 65 ? "#ef4444" : v < 83 ? "#f59e0b" : v < 100 ? "#10b981" : "#22d3ee"), fmt: (v) => fmtStride(v, imp) },
             { key: "performance", label: tr(h, "rt_perf"), color: "#8b5cf6", invert: false, dots: false, fmt: (v) => `${v > 0 ? "+" : ""}${v}%` },
         ];
     }
@@ -753,7 +756,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
         }
         if (cfg.show_zones && d.zones?.length) {
             const zHtml = d.zones.map((z) => {
-                const range = z.min_hr > 0 ? `${z.min_hr}-${z.max_hr} bpm` : `< ${z.max_hr} bpm`, glowBar = isGlow ? `box-shadow:0 0 8px ${z.color}88;` : "";
+                const range = z.min_hr > 0 ? `${z.min_hr}-${z.max_hr} bpm` : (z.max_hr > 0 ? `< ${z.max_hr} bpm` : ""), glowBar = isGlow ? `box-shadow:0 0 8px ${z.color}88;` : "";
                 return `<div class="zone-row"><div class="zone-top"><div><strong>${trZone(h, z.zone)}</strong> <span class="zone-range">${range}</span></div><div><strong>${z.pct}%</strong> <span class="zone-range">${z.time_str}</span></div></div><div class="zone-bar-bg"><div class="zone-bar-fill" style="width:${Math.max(2, z.pct)}%; background:${z.color}; ${glowBar}"></div></div></div>`;
             }).join("");
             addSec(`<div class="sec-head"><span class="sec-title">${tr(h, "hr_zones")}</span></div>${zHtml}`);
@@ -777,13 +780,18 @@ class WearableSyncWorkoutCard extends HTMLElement {
         <div class="slope-wrap"><svg width="110" height="110" viewBox="0 0 110 110" ${glowAttr}><circle cx="55" cy="55" r="40" fill="none" stroke="#ef4444" stroke-width="12" stroke-dasharray="${uLen} ${circ}" transform="rotate(-90 55 55)"/><circle cx="55" cy="55" r="40" fill="none" stroke="#f59e0b" stroke-width="12" stroke-dasharray="${fLen} ${circ}" stroke-dashoffset="${-uLen}" transform="rotate(-90 55 55)"/><circle cx="55" cy="55" r="40" fill="none" stroke="#0ea5e9" stroke-width="12" stroke-dasharray="${dLen} ${circ}" stroke-dashoffset="${-(uLen + fLen)}" transform="rotate(-90 55 55)"/></svg>
         <div class="slope-legend"><div class="slope-item"><span><i class="dot" style="background:#ef4444"></i>${tr(h, "uphill")}</span><span>${sdist.uphill_str} • <strong>${sdist.uphill_pct}%</strong></span></div><div class="slope-item"><span><i class="dot" style="background:#f59e0b"></i>${tr(h, "flat")}</span><span>${sdist.flat_str} • <strong>${sdist.flat_pct}%</strong></span></div><div class="slope-item"><span><i class="dot" style="background:#0ea5e9"></i>${tr(h, "downhill")}</span><span>${sdist.downhill_str} • <strong>${sdist.downhill_pct}%</strong></span></div></div></div>`);
         }
+        const cadColor = (v) => (v < 140 ? "#ef4444" : v < 160 ? "#f59e0b" : v < 175 ? "#10b981" : "#22d3ee");
+        const strColor = (v) => (v < 65 ? "#ef4444" : v < 83 ? "#f59e0b" : v < 100 ? "#10b981" : "#22d3ee");
+
         if (cfg.show_cadence && c.cadence?.length) {
-            const ch = buildAreaSvg({ id: "g_cad", series: c.cadence, color: "#06b6d4", avgRef: m.avg_cadence, dotsOnly: true, style: st, fmtY: (v) => `${Math.round(v)}`, fmtTip: (p) => `${fmtDur(p.t)} • ${p.v} spm` });
+            const cadMax = Math.max(220, ...c.cadence.map((p) => Math.ceil(p.v / 10) * 10));
+            const ch = buildAreaSvg({ id: "g_cad", series: c.cadence, color: "#06b6d4", avgRef: m.avg_cadence, dotsOnly: true, fixedMin: 0, fixedMax: cadMax, dotColorFn: cadColor, style: st, fmtY: (v) => `${Math.round(v)}`, fmtTip: (p) => `${fmtDur(p.t)} • ${p.v} spm` });
             addSec(`<div class="sec-head"><span class="sec-title">${tr(h, "cadence_spm")}</span>${fsBtn("cadence")}</div><div class="kpi-pair"><div><div class="kpi-val">${m.avg_cadence || "-"}</div><div class="kpi-lbl">${tr(h, "avg_lbl")}</div></div><div><div class="kpi-val">${m.max_cadence || "-"}</div><div class="kpi-lbl">${tr(h, "max_lbl")}</div></div></div>${ch.html}`, (el) => ch.bind(el));
         }
         if (cfg.show_stride && c.stride?.length) {
+            const strMax = Math.max(200, ...c.stride.map((p) => Math.ceil(p.v / 10) * 10));
             const ch = buildAreaSvg({
-                id: "g_str", series: c.stride, color: "#10b981", avgRef: m.stride_cm, dotsOnly: true, style: st,
+                id: "g_str", series: c.stride, color: "#10b981", avgRef: m.stride_cm, dotsOnly: true, fixedMin: 0, fixedMax: strMax, dotColorFn: strColor, style: st,
                 fmtY: (v) => imp ? (v / 2.54).toFixed(1) : String(Math.round(v)),
                 fmtTip: (p) => `${fmtDur(p.t)} • ${fmtStride(p.v, imp)}`
             });
@@ -928,9 +936,14 @@ class WearableSyncWorkoutCard extends HTMLElement {
         const pathsHtml = activeMeta.map((m, mIdx) => {
             const mCol = themeColor(m.color, st);
             const s = charts[m.key], vals = s.map((p) => p.v), minV = Math.min(...vals), maxV = Math.max(...vals), pad = Math.max(0.5, (maxV - minV) * 0.08);
-            const lo = minV - pad, hi = maxV + pad, span = Math.max(0.1, hi - lo);
+            const lo = m.fixedMin != null ? m.fixedMin : minV - pad;
+            const hi = m.fixedMax != null ? Math.max(m.fixedMax, maxV) : maxV + pad;
+            const span = Math.max(0.1, hi - lo);
             const yOf = (v) => m.invert ? T + ((v - lo) / span) * ph : T + ph - ((v - lo) / span) * ph;
-            if (m.dots) return s.map((p) => `<circle cx="${xOf(p.t).toFixed(1)}" cy="${yOf(p.v).toFixed(1)}" r="2.2" fill="${mCol}" opacity="0.9"/>`).join("");
+            if (m.dots) return s.map((p) => {
+                const dc = m.dotColorFn ? themeColor(m.dotColorFn(p.v), st) : mCol;
+                return `<circle cx="${xOf(p.t).toFixed(1)}" cy="${yOf(p.v).toFixed(1)}" r="2.4" fill="${dc}" opacity="0.92"/>`;
+            }).join("");
             const coords = s.map((p) => [xOf(p.t), yOf(p.v)]);
             const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" ");
             let areaHtml = "";
@@ -945,8 +958,10 @@ class WearableSyncWorkoutCard extends HTMLElement {
         }).join("");
 
         const prim = activeMeta[0], primCol = themeColor(prim.color, st), pVals = charts[prim.key].map((p) => p.v), pMin = Math.min(...pVals), pMax = Math.max(...pVals);
+        const pLo = prim.fixedMin != null ? prim.fixedMin : pMin;
+        const pHi = prim.fixedMax != null ? Math.max(prim.fixedMax, pMax) : pMax;
         const gridHtml = [0, 0.25, 0.5, 0.75, 1].map((f) => {
-            const yy = (T + f * ph).toFixed(1), val = prim.invert ? pMin + f * (pMax - pMin) : pMax - f * (pMax - pMin);
+            const yy = (T + f * ph).toFixed(1), val = prim.invert ? pLo + f * (pHi - pLo) : pHi - f * (pHi - pLo);
             return `<line x1="${L}" y1="${yy}" x2="${W - R}" y2="${yy}" stroke="rgba(148,163,184,0.2)" stroke-width="1"/><text x="${L - 7}" y="${Number(yy) + 4}" text-anchor="end" fill="${primCol}" font-size="11">${prim.fmt(val)}</text>`;
         }).join("");
         const xTicks = [0, 0.25, 0.5, 0.75, 1].map((f) => `<text x="${xOf(Math.round(maxT * f)).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${tickCol}" font-size="11">${fmtDur(Math.round(maxT * f))}</text>`).join("");
