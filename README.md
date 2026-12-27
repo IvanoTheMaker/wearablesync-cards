@@ -5,6 +5,8 @@
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge)](https://www.gnu.org/licenses/agpl-3.0)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/ivanomemins)
 
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=IvanoTheMaker&repository=wearablesync-cards&category=plugin)
+
 A suite of **6 high-density, modular custom Lovelace cards** built for Home Assistant, designed to display health, recovery, and workout telemetry synced via **[WearableSync](https://github.com/IvanoTheMaker/ha-wearablesync)** (Zepp/Amazfit, Garmin Connect, and Xiaomi Mi Fitness).
 
 
