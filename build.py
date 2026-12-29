@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Compila src/*.js in un unico file wearablesync-cards.js per HACS."""
+"""Compila src/*.js + Leaflet 1.9.4 offline in un unico wearablesync-cards.js."""
+import json
 import os
 import re
 
 here = os.path.dirname(os.path.abspath(__file__))
 src = os.path.join(here, "src")
+vendor = os.path.join(here, "vendor")
 
 
 def _read_src(path: str) -> str:
@@ -12,7 +14,7 @@ def _read_src(path: str) -> str:
         with open(path, "r", encoding="utf-8-sig") as f:
             return f.read()
     except UnicodeDecodeError:
-        print(f"ATTENZIONE: '{os.path.basename(path)}' non e' in UTF-8! Risalvalo in UTF-8 o si perdono le emoji.")
+        print(f"ATTENZIONE: '{os.path.basename(path)}' non e' in UTF-8! Risalvalo in UTF-8.")
         with open(path, "r", encoding="cp1252", errors="replace") as f:
             return f.read()
 
@@ -34,7 +36,27 @@ def _strip_module_syntax(code: str) -> str:
     return code
 
 
-parts = ["// WearableSync Cards Bundle\n"]
+leaflet_js = _read_src(os.path.join(vendor, "leaflet.js"))
+leaflet_css = _read_src(os.path.join(vendor, "leaflet.css"))
+leaflet_lic = _read_src(os.path.join(vendor, "LEAFLET-LICENSE")).strip()
+# Evita 404 console su immagini marker di default non usate (usiamo circleMarker/SVG)
+leaflet_css = re.sub(r'url\(images/[^)]+\)', "none", leaflet_css)
+
+parts = [
+    "// WearableSync Cards Bundle (includes bundled Leaflet 1.9.4)\n",
+    f"/*\nLeaflet 1.9.4 License:\n{leaflet_lic}\n*/\n",
+    f"const LEAFLET_CSS = {json.dumps(leaflet_css)};\n",
+    f"if (!window.L) {{\n{leaflet_js}\n}}\n",
+    """(() => {
+  if (!document.getElementById("wearablesync-leaflet-css")) {
+    const st = document.createElement("style");
+    st.id = "wearablesync-leaflet-css";
+    st.textContent = LEAFLET_CSS;
+    document.head.appendChild(st);
+  }
+})();\n""",
+]
+
 for base_mod in ["themes.js", "i18n.js", "charts.js", "shared.js"]:
     parts.append(_strip_module_syntax(_read_src(os.path.join(src, base_mod))))
     parts.append("\n")

@@ -33,24 +33,9 @@ import {
     withAccount,
 } from "./shared.js";
 
-function ensureLeaflet() {
-    if (!document.getElementById("zepp-leaflet-css")) {
-        const lnk = document.createElement("link");
-        lnk.id = "zepp-leaflet-css";
-        lnk.rel = "stylesheet";
-        lnk.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-        document.head.appendChild(lnk);
-    }
-    if (window.L) return Promise.resolve(window.L);
-    if (window.__zeppLeafletPromise) return window.__zeppLeafletPromise;
-    window.__zeppLeafletPromise = new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-        s.onload = () => resolve(window.L);
-        s.onerror = reject;
-        document.head.appendChild(s);
-    });
-    return window.__zeppLeafletPromise;
+async function ensureLeaflet() {
+    if (window.L) return window.L;
+    throw new Error("Bundled Leaflet library not available");
 }
 
 const TILE_STYLES = {
@@ -419,7 +404,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
     _renderShell() {
         const h = this._hass;
         this.shadowRoot.innerHTML = `
-      <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+      <style>${typeof LEAFLET_CSS !== "undefined" ? LEAFLET_CSS : ""}</style>
       <style>
         ${SHARED_CARD_THEME_CSS}
         .top { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 12px; }
