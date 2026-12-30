@@ -1,4 +1,4 @@
-import {
+import { escHtml,
     renderMetricGrid,
     themeColor,
     DEVICE_ICON_OPTIONS,
@@ -169,7 +169,7 @@ class WearableSyncSummaryCard extends HTMLElement {
             const slpBadge = bio.sleep_score != null ? getMetricBadge(h, "sleep_score", bio.sleep_score) : calcDelta7d(bioDays, "sleep_total_min", tot, bio.date_str, { higherIsGood: true, isPct: true, minAbs: 2 });
             return {
                 icon: "🌙", color: "#6366f1", title: tr(h, "sleep_lbl"), value: tot ? fmtHm(tot) : "-",
-                sub: bio.sleep_score ? `${tr(h, "score_short")} ${bio.sleep_score} • ${bio.sleep_start || ""}→${bio.sleep_end || ""}` : tr(h, "last_night"),
+                sub: bio.sleep_score ? `${tr(h, "score_short")} ${bio.sleep_score} • ${escHtml(bio.sleep_start)}→${escHtml(bio.sleep_end)}` : tr(h, "last_night"),
                 pct: bio.sleep_score != null ? bio.sleep_score : (tot ? Math.min(100, Math.round((tot / 480) * 100)) : 0),
                 spark: bioDays.map((x) => x.sleep_total_min).filter((v) => v > 0),
                 isTrend: bio.sleep_score == null, badge: slpBadge,
@@ -209,7 +209,7 @@ class WearableSyncSummaryCard extends HTMLElement {
                 const dv = imp ? Number((bio.skin_temp_delta * 1.8).toFixed(1)) : bio.skin_temp_delta;
                 subParts.push(`${tr(h, "skin_temp")} ${dv > 0 ? "+" : ""}${dv}${imp ? "°F" : "°C"}`);
             }
-            if (bio.emotion_label) subParts.push(bio.emotion_label);
+            if (bio.emotion_label) subParts.push(escHtml(bio.emotion_label));
             return {
                 icon: "⚡", color: "#22d3ee", title: lbl, value: mainVal, sub: subParts.join(" • ") || tr(h, "recovery"),
                 pct: bio.hybrid_charge ?? bio.readiness ?? bio.biocharge_physical ?? 75,
@@ -359,7 +359,7 @@ class WearableSyncSummaryCard extends HTMLElement {
             const hrPts = (workoutCharts.hr || []).map((p) => p.v), step = Math.max(1, Math.floor(hrPts.length / 28));
             return {
                 icon: sp.icon, color: sp.color, title: tr(h, "last_workout"), value: km,
-                sub: `${trSport(h, workout.sport_name)} • ${fmtFriendlyDay(h, workout.iso_date, workout.short_date)}`,
+                sub: escHtml(`${trSport(h, workout.sport_name)} • ${fmtFriendlyDay(h, workout.iso_date, workout.short_date)}`),
                 pct: Math.min(100, Math.round(((workout.te_aerobic || 3) / 5) * 100)), spark: hrPts.filter((_, i) => i % step === 0),
                 nav: navFor("nav_workout"),
             };
@@ -431,8 +431,7 @@ class WearableSyncSummaryCard extends HTMLElement {
         const d = this._rawData, items = this._buildItems(d), st = this._style, title = this._config.title || d.device;
         const devKind = this._config.device_icon && this._config.device_icon !== "auto" ? this._config.device_icon : inferDeviceKind(d.device);
 
-        const escAttr = (s) => String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const navAttr = (it, cls) => it.nav ? `class="${cls} nav-link" data-nav="${escAttr(it.nav)}" role="button" tabindex="0"` : `class="${cls}"`;
+        const navAttr = (it, cls) => it.nav ? `class="${cls} nav-link" data-nav="${escHtml(it.nav)}" role="button" tabindex="0"` : `class="${cls}"`;
 
         const hideCtrl = !!this._config.hide_controls;
         const switcherHtml = this._config.show_style_switcher
@@ -443,7 +442,7 @@ class WearableSyncSummaryCard extends HTMLElement {
             ? ""
             : `<div class="hdr-r">${switcherHtml}<button id="refBtn" title="${tr(this._hass, "refresh")}">↻</button></div>`;
 
-        let headerHtml = `<div class="hdr"><div class="hdr-t">${renderDeviceSvg(devKind, 28, st === "futuristic")}<span>${title}</span><span class="hdr-sub">• ${d.device} (${d.brand || "WearableSync"}) • ${syncTxt}</span></div>${rightHtml}</div>`;
+        let headerHtml = `<div class="hdr"><div class="hdr-t">${renderDeviceSvg(devKind, 28, st === "futuristic")}<span>${escHtml(title)}</span><span class="hdr-sub">• ${escHtml(d.device)} (${escHtml(d.brand || "WearableSync")}) • ${syncTxt}</span></div>${rightHtml}</div>`;
         const tip7 = tr(this._hass, "vs_7d");
         const pill = (it) => renderContextPill(it.badge, it.isTrend ? tip7 : "");
 
@@ -452,10 +451,10 @@ class WearableSyncSummaryCard extends HTMLElement {
             const subCol = themeColor("#38bdf8", st);
             headerHtml = `
         <div class="hdr" style="margin-bottom:8px;">
-          <div style="display:flex; align-items:center; gap:9px;">${renderDeviceSvg(devKind, 36, st === "cyber")}<div><div style="font-size:13px; font-weight:700; color:var(--primary-text-color);">${d.device}</div><div style="font-size:10px; color:${subCol}; letter-spacing:0.6px; text-transform:uppercase;">${brandLabel} • ${syncTxt}</div></div></div>
+          <div style="display:flex; align-items:center; gap:9px;">${renderDeviceSvg(devKind, 36, st === "cyber")}<div><div style="font-size:13px; font-weight:700; color:var(--primary-text-color);">${escHtml(d.device)}</div><div style="font-size:10px; color:${subCol}; letter-spacing:0.6px; text-transform:uppercase;">${escHtml(brandLabel)} • ${syncTxt}</div></div></div>
           ${rightHtml}
         </div>
-        <div class="cy-hero"><div style="font-size:11px; color:var(--secondary-text-color); letter-spacing:0.8px; text-transform:uppercase;">${title}</div>${cyberHeroArc(firstIt.pct, firstIt.value, firstIt.title, "#22d3ee", st)}</div><div class="cy-div"></div>`;
+        <div class="cy-hero"><div style="font-size:11px; color:var(--secondary-text-color); letter-spacing:0.8px; text-transform:uppercase;">${escHtml(title)}</div>${cyberHeroArc(firstIt.pct, firstIt.value, firstIt.title, "#22d3ee", st)}</div><div class="cy-div"></div>`;
         }
 
         const tilesHtml = renderMetricGrid(items, {
@@ -574,7 +573,6 @@ class WearableSyncSummaryCardEditor extends HTMLElement {
     _render() {
         this._rendered = true;
         const c = this._config, h = this._hass;
-        const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const cnt = c.badge_count || "auto";
         const isCustom = cnt !== "auto" && Number(cnt) > 0;
         const nSlots = isCustom ? Math.min(8, Math.max(1, Number(cnt))) : 0;
@@ -607,18 +605,18 @@ class WearableSyncSummaryCardEditor extends HTMLElement {
       <style>.ed { display: flex; flex-direction: column; gap: 10px; } .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; } input[type="text"], select { padding: 6px 8px; border-radius: 6px; background: var(--secondary-background-color); color: var(--primary-text-color); border: 1px solid var(--divider-color); min-width: 150px; } input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary-color); } details { border: 1px solid var(--divider-color); border-radius: 8px; padding: 8px 10px; } summary { cursor: pointer; font-size: 13px; font-weight: 600; } .sub-ed { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; } .hint { font-size: 11px; color: var(--secondary-text-color); }</style>
       <div class="ed">
         <div class="row"><label>${tr(h, "account_lbl")}</label><select id="account">${buildAccountOptionsHtml(h, this._accOptions, c.account)}</select></div>
-        <div class="row"><label>${tr(h, "title")}</label><input type="text" id="title" value="${esc(c.title)}"/></div>
+        <div class="row"><label>${tr(h, "title")}</label><input type="text" id="title" value="${escHtml(c.title)}"/></div>
         <div class="row"><label>${tr(h, "style")}</label><select id="theme_style">${Object.entries(STYLE_LABELS).map(([k, l]) => `<option value="${k}" ${c.theme_style === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
         <div class="row"><label>${tr(h, "device_icon")}</label><select id="device_icon">${DEVICE_ICON_OPTIONS.map(([k, l]) => `<option value="${k}" ${c.device_icon === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
         <div class="row"><label>${tr(h, "unit_system")}</label><select id="unit_system">${getUnitOptions(h).map(([k, l]) => `<option value="${k}" ${c.unit_system === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
         <div class="row"><label>${tr(h, "badge_count")}</label><select id="badge_count"><option value="auto" ${cnt === "auto" ? "selected" : ""}>${tr(h, "badge_auto")}</option>${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}" ${String(cnt) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select></div>
         ${slotHtml}
-        <div class="row"><label>${tr(h, "nav_path")}</label><input type="text" id="nav_path" value="${esc(c.nav_path)}" placeholder="/lovelace/wearable"/></div>
+        <div class="row"><label>${tr(h, "nav_path")}</label><input type="text" id="nav_path" value="${escHtml(c.nav_path)}" placeholder="/lovelace/wearable"/></div>
         <details id="navDet" ${isOpen ? "open" : ""}>
           <summary>${tr(h, "nav_per_tile")}</summary>
           <div class="sub-ed">
             <div class="hint">${tr(h, "nav_hint")}</div>
-            ${tileNavs.map(([k, l]) => `<div class="row"><label>${l}</label><input type="text" data-navk="${k}" value="${esc(c[k])}" placeholder="${esc(c.nav_path || "/lovelace/...")}"/></div>`).join("")}
+            ${tileNavs.map(([k, l]) => `<div class="row"><label>${l}</label><input type="text" data-navk="${k}" value="${escHtml(c[k])}" placeholder="${escHtml(c.nav_path || "/lovelace/...")}"/></div>`).join("")}
           </div>
         </details>
         ${baseToggles.map(([k, l]) => `<label class="row" style="cursor:pointer;"><span>${l}</span><input type="checkbox" data-k="${k}" ${c[k] ? "checked" : ""}/></label>`).join("")}

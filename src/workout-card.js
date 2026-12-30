@@ -1,4 +1,4 @@
-import {
+import { escHtml,
     renderMetricGrid,
     themeColor,
     DEVICE_ICON_OPTIONS,
@@ -647,7 +647,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
         const devKind = cfg.device_icon && cfg.device_icon !== "auto" ? cfg.device_icon : inferDeviceKind(this._deviceName);
         const gearIco = isBikeWorkout(d.type_id, d.gear_name) ? "🚲" : "👟";
         const sp = getSportVisual(d.type_id, d.sport_name, d.gear_name);
-        const sName = trSport(h, d.sport_name);
+        const sName = escHtml(trSport(h, d.sport_name));
         const mainVal = m.distance_km > 0 ? (imp ? (m.distance_km * 0.621371).toFixed(2) : m.distance_km.toFixed(2)) : (sd && sd.total_sets > 0 ? String(sd.total_sets) : fmtDur(m.duration_s));
         const mainUnit = m.distance_km > 0 ? (imp ? "mi" : "km") : (sd && sd.total_sets > 0 ? tr(h, "sets_lbl").toLowerCase() : "");
 
@@ -658,7 +658,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
      <div class="hero">
        <div style="display:flex; align-items:center; gap:9px;">
          ${renderDeviceSvg(devKind, 38, st === "cyber")}
-         <div><div style="font-size:14px; font-weight:700; color:var(--primary-text-color);">${sp.icon} ${sName}</div><div class="hero-sub">${d.date_str} • ${this._deviceName}${d.gear_name ? ` • ${gearIco} ${d.gear_name}` : ""}</div></div>
+         <div><div style="font-size:14px; font-weight:700; color:var(--primary-text-color);">${sp.icon} ${sName}</div><div class="hero-sub">${escHtml(d.date_str)} • ${escHtml(this._deviceName)}${d.gear_name ? ` • ${gearIco} ${escHtml(d.gear_name)}` : ""}</div></div>
        </div>
        ${cyberHeroArc(pctLoad, `${mainVal} ${mainUnit}`.trim(), tr(h, "session"), "#22d3ee", st)}
      </div>
@@ -666,7 +666,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
         } else {
             heroWrap.innerHTML = `
      <div class="hero">
-       <div class="hero-sub" style="display:flex; align-items:center; gap:7px;">${renderDeviceSvg(devKind, 26, st === "futuristic")}<span>${sp.icon} ${d.date_str} • ${sName} (${this._deviceName})${d.gear_name ? ` • ${gearIco} ${d.gear_name}` : ""}</span></div>
+       <div class="hero-sub" style="display:flex; align-items:center; gap:7px;">${renderDeviceSvg(devKind, 26, st === "futuristic")}<span>${sp.icon} ${escHtml(d.date_str)} • ${sName} (${escHtml(this._deviceName)})${d.gear_name ? ` • ${gearIco} ${escHtml(d.gear_name)}` : ""}</span></div>
        <div><span class="hero-big">${mainVal}</span><span class="hero-unit">${mainUnit}</span></div>
      </div>`;
         }
@@ -742,7 +742,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
         if (cfg.show_zones && d.zones?.length) {
             const zHtml = d.zones.map((z) => {
                 const range = z.min_hr > 0 ? `${z.min_hr}-${z.max_hr} bpm` : (z.max_hr > 0 ? `< ${z.max_hr} bpm` : ""), glowBar = isGlow ? `box-shadow:0 0 8px ${z.color}88;` : "";
-                return `<div class="zone-row"><div class="zone-top"><div><strong>${trZone(h, z.zone)}</strong> <span class="zone-range">${range}</span></div><div><strong>${z.pct}%</strong> <span class="zone-range">${z.time_str}</span></div></div><div class="zone-bar-bg"><div class="zone-bar-fill" style="width:${Math.max(2, z.pct)}%; background:${z.color}; ${glowBar}"></div></div></div>`;
+                return `<div class="zone-row"><div class="zone-top"><div><strong>${escHtml(trZone(h, z.zone))}</strong> <span class="zone-range">${range}</span></div><div><strong>${z.pct}%</strong> <span class="zone-range">${escHtml(z.time_str)}</span></div></div><div class="zone-bar-bg"><div class="zone-bar-fill" style="width:${Math.max(2, z.pct)}%; background:${z.color}; ${glowBar}"></div></div></div>`;
             }).join("");
             addSec(`<div class="sec-head"><span class="sec-title">${tr(h, "hr_zones")}</span></div>${zHtml}`);
         }
@@ -763,7 +763,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
             const glowAttr = isGlow ? 'style="filter:drop-shadow(0 0 8px rgba(56,189,248,0.55));"' : "";
             addSec(`<div class="sec-head"><span class="sec-title">${tr(h, "slope_dist")}</span></div>
         <div class="slope-wrap"><svg width="110" height="110" viewBox="0 0 110 110" ${glowAttr}><circle cx="55" cy="55" r="40" fill="none" stroke="#ef4444" stroke-width="12" stroke-dasharray="${uLen} ${circ}" transform="rotate(-90 55 55)"/><circle cx="55" cy="55" r="40" fill="none" stroke="#f59e0b" stroke-width="12" stroke-dasharray="${fLen} ${circ}" stroke-dashoffset="${-uLen}" transform="rotate(-90 55 55)"/><circle cx="55" cy="55" r="40" fill="none" stroke="#0ea5e9" stroke-width="12" stroke-dasharray="${dLen} ${circ}" stroke-dashoffset="${-(uLen + fLen)}" transform="rotate(-90 55 55)"/></svg>
-        <div class="slope-legend"><div class="slope-item"><span><i class="dot" style="background:#ef4444"></i>${tr(h, "uphill")}</span><span>${sdist.uphill_str} • <strong>${sdist.uphill_pct}%</strong></span></div><div class="slope-item"><span><i class="dot" style="background:#f59e0b"></i>${tr(h, "flat")}</span><span>${sdist.flat_str} • <strong>${sdist.flat_pct}%</strong></span></div><div class="slope-item"><span><i class="dot" style="background:#0ea5e9"></i>${tr(h, "downhill")}</span><span>${sdist.downhill_str} • <strong>${sdist.downhill_pct}%</strong></span></div></div></div>`);
+        <div class="slope-legend"><div class="slope-item"><span><i class="dot" style="background:#ef4444"></i>${tr(h, "uphill")}</span><span>${escHtml(sdist.uphill_str)} • <strong>${sdist.uphill_pct}%</strong></span></div><div class="slope-item"><span><i class="dot" style="background:#f59e0b"></i>${tr(h, "flat")}</span><span>${escHtml(sdist.flat_str)} • <strong>${sdist.flat_pct}%</strong></span></div><div class="slope-item"><span><i class="dot" style="background:#0ea5e9"></i>${tr(h, "downhill")}</span><span>${escHtml(sdist.downhill_str)} • <strong>${sdist.downhill_pct}%</strong></span></div></div></div>`);
         }
         const cadColor = (v) => (v < 140 ? "#ef4444" : v < 160 ? "#f59e0b" : v < 175 ? "#10b981" : "#22d3ee");
         const strColor = (v) => (v < 65 ? "#ef4444" : v < 83 ? "#f59e0b" : v < 100 ? "#10b981" : "#22d3ee");
@@ -801,9 +801,9 @@ class WearableSyncWorkoutCard extends HTMLElement {
             }
             if (sd.sets?.length) {
                 const rowsHtml = sd.sets.map((s) => {
-                    const exName = s.action_id === 0 ? tr(h, "free_set") : s.exercise;
+                    const exName = s.action_id === 0 ? tr(h, "free_set") : (s.exercise ?? "");
                     const wt = s.weight_kg != null ? fmtWeight(s.weight_kg, imp) : "-";
-                    return `<tr><td>${s.set}</td><td>${exName}</td><td><strong>${s.reps}</strong></td><td>${wt}</td><td>${s.avg_hr || "-"}</td><td>${s.duration_s != null ? fmtDur(s.duration_s) : "-"}</td></tr>`;
+                    return `<tr><td>${escHtml(s.set)}</td><td>${escHtml(exName)}</td><td><strong>${escHtml(s.reps)}</strong></td><td>${wt}</td><td>${s.avg_hr || "-"}</td><td>${s.duration_s != null ? fmtDur(s.duration_s) : "-"}</td></tr>`;
                 }).join("");
                 addSec(`
                <div class="sec-head"><span class="sec-title">${tr(h, "set_details")} (${sd.sets.length})</span><span style="font-size:11px; color:var(--secondary-text-color);">${sd.total_volume_kg > 0 ? `${tr(h, "volume_lbl")}: <strong>${fmtWeight(sd.total_volume_kg, imp)}</strong>` : ""}</span></div>
@@ -812,7 +812,6 @@ class WearableSyncWorkoutCard extends HTMLElement {
         }
         const hasStrengthSets = !!(sd && sd.sets && sd.sets.length);
         if (!hasStrengthSets && (cfg.show_strength || cfg.show_laps) && d.intervals?.length) {
-            const escHtml = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
             const workCol = themeColor("#10b981", st);
             const restCol = themeColor("#f59e0b", st);
             const workS = d.intervals.filter((x) => x.phase !== "rest").reduce((a, b) => a + (Number(b.duration_s) || 0), 0);
@@ -827,7 +826,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
                   <td>${iv.index}</td>
                   <td><strong style="margin-right:5px;">${escHtml(iv.name || pLbl)}</strong><span style="font-size:10px; padding:1px 6px; border-radius:999px; background:${pCol}22; color:${pCol}; border:1px solid ${pCol}44; white-space:nowrap;">${pLbl}</span></td>
                   <td style="color:var(--secondary-text-color); white-space:nowrap;">${escHtml(iv.target || "-")}</td>
-                  <td style="white-space:nowrap;">${iv.duration_str || fmtDur(iv.duration_s)}</td>
+                  <td style="white-space:nowrap;">${escHtml(iv.duration_str || fmtDur(iv.duration_s))}</td>
                   <td>${iv.avg_hr || "-"}</td>
                   <td>${calStr}</td>
                 </tr>`;
@@ -859,7 +858,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
         const { box, close } = openWearableSyncModal(() => { if (mMap) mMap.remove(); }, this._style);
         let cMode = this._colorMode, tMode = this._tileMode;
         box.innerHTML = `
-      <div class="zm-head"><strong style="font-size:15px;">${d.date_str} • ${d.sport_name} (${fmtDist(d.distance_km, imp)})</strong>
+      <div class="zm-head"><strong style="font-size:15px;">${escHtml(d.date_str)} • ${escHtml(d.sport_name)} (${fmtDist(d.distance_km, imp)})</strong>
         <div style="display:flex; gap:8px; flex-wrap:wrap;"><button class="zm-btn" id="zm-cm">${cMode === "speed" ? tr(h, "color_speed") : tr(h, "color_hr")}</button><button class="zm-btn" id="zm-tm">${tr(h, "map_lbl")}: ${tr(h, TILE_STYLES[tMode].key)}</button><button class="zm-btn" id="zm-x">✕ ${tr(h, "close")}</button></div></div>
       <div id="zm-map" style="flex:1 1 0; min-height:0; width:100%; border-radius:12px; background:#1e293b;"></div>
       <div style="display:flex; align-items:center; gap:10px; font-size:12px; opacity:0.8; flex-shrink:0;"><span id="zm-min">-</span><div style="height:7px; flex:1; border-radius:4px; background:linear-gradient(90deg, rgb(16,185,129), rgb(245,158,11), rgb(239,68,68));"></div><span id="zm-max">-</span></div>`;
@@ -987,7 +986,7 @@ class WearableSyncWorkoutCard extends HTMLElement {
         const htmlRows = rows.map((r) => {
             const ratio = slow > fast ? 0.35 + 0.65 * ((slow - r.sec) / (slow - fast)) : 1, isBest = r.sec === fast && rows.length > 1;
             const col = isBest ? "#10b981" : "#0ea5e9", glow = isGlow ? `box-shadow:0 0 7px ${col}88;` : "";
-            return `<div class="lap-row"><span>${isBest ? `<span style="color:#10b981">▸</span> ${r.label}` : r.label}</span><strong>${r.pace}</strong><div class="lap-bar-bg"><div class="lap-bar-fill" style="width:${(ratio * 100).toFixed(0)}%; background:${col}; ${glow}"></div></div><span style="text-align:right;">${r.hr}</span><span style="text-align:right; color:var(--secondary-text-color);">${r.dur}</span></div>`;
+            return `<div class="lap-row"><span>${isBest ? `<span style="color:#10b981">▸</span> ${escHtml(r.label)}` : escHtml(r.label)}</span><strong>${escHtml(r.pace)}</strong><div class="lap-bar-bg"><div class="lap-bar-fill" style="width:${(ratio * 100).toFixed(0)}%; background:${col}; ${glow}"></div></div><span style="text-align:right;">${r.hr}</span><span style="text-align:right; color:var(--secondary-text-color);">${r.dur}</span></div>`;
         }).join("");
         sec.innerHTML = `<div class="sec-head"><span class="sec-title">${tr(h, "laps_title")} (${rawLaps.length} ${tr(h, "laps_unit")})</span><div><button class="seg-btn ${this._lapMode === 1 ? "active" : ""}" data-lm="1">1 km</button><button class="seg-btn ${this._lapMode === 5 ? "active" : ""}" data-lm="5">5 km</button></div></div><div class="lap-row" style="color:var(--secondary-text-color); font-size:11px; border:none;"><span>km</span><span>${tr(h, "pace_col")}</span><span></span><span style="text-align:right;">${tr(h, "hr_col")}</span><span style="text-align:right;">${tr(h, "time_col")}</span></div>${htmlRows}`;
         sec.querySelectorAll("[data-lm]").forEach((b) => b.addEventListener("click", () => { this._lapMode = Number(b.getAttribute("data-lm")); this._renderLapsInto(sec, d); }));

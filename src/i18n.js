@@ -1,4 +1,4 @@
-﻿/** Traduzioni UI (EN, IT, DE, FR, ES) e nomi sport per WearableSync Cards. */
+/** Traduzioni UI (EN, IT, DE, FR, ES) e nomi sport per WearableSync Cards. */
 
 const LANG_DICT = {
     en: {

@@ -1,4 +1,4 @@
-import {
+import { escHtml,
     DEVICE_ICON_OPTIONS,
     SHARED_CARD_THEME_CSS,
     STYLE_LABELS,
@@ -240,7 +240,7 @@ class WearableSyncStatsCard extends HTMLElement {
         if (tabsEl) tabsEl.style.display = hideCtrl ? "none" : "grid";
 
         const devKind = this._config.device_icon && this._config.device_icon !== "auto" ? this._config.device_icon : inferDeviceKind(this._deviceName);
-        r.getElementById("st-title").innerHTML = `${renderDeviceSvg(devKind, 26, st === "cyber" || st === "futuristic")}<span>${tr(h, "stats_title")}</span><span style="font-size:11px; color:var(--secondary-text-color); font-weight:400;">• ${this._deviceName}</span>`;
+        r.getElementById("st-title").innerHTML = `${renderDeviceSvg(devKind, 26, st === "cyber" || st === "futuristic")}<span>${tr(h, "stats_title")}</span><span style="font-size:11px; color:var(--secondary-text-color); font-weight:400;">• ${escHtml(this._deviceName)}</span>`;
 
         const stWrap = r.getElementById("stWrap");
         if (this._config.show_style_switcher && !hideCtrl) {
@@ -356,7 +356,7 @@ class WearableSyncStatsCard extends HTMLElement {
                 const gIco = isBikeGear ? "🚲" : "👟";
                 const subParts = [`${g.total_count} ${tr(h, "runs")}`];
                 if (g.remaining_km != null) subParts.push(`${fmtDist(g.remaining_km, imp)} ${tr(h, "km_left")}`);
-                return `<div class="gear-row"><div class="gear-top"><strong>${gIco} ${g.brand_model}</strong><span><strong>${rightTxt}</strong></span></div>${pct != null ? `<div class="gear-bar-bg" style="border-radius:${rad};"><div class="gear-bar-fill" style="width:${pct}%; background:${barCol}; border-radius:${rad}; ${glow}"></div></div>` : ""}<div class="gear-sub" style="margin-top:3px;">${subParts.join(" • ")}</div></div>`;
+                return `<div class="gear-row"><div class="gear-top"><strong>${gIco} ${escHtml(g.brand_model)}</strong><span><strong>${rightTxt}</strong></span></div>${pct != null ? `<div class="gear-bar-bg" style="border-radius:${rad};"><div class="gear-bar-fill" style="width:${pct}%; background:${barCol}; border-radius:${rad}; ${glow}"></div></div>` : ""}<div class="gear-sub" style="margin-top:3px;">${subParts.join(" • ")}</div></div>`;
             }).join("");
             gearsEl.innerHTML = `<div class="sec"><div class="sec-h"><span>${isTech ? `// ${tr(h, "gear_title").toUpperCase()}` : tr(h, "gear_title")}</span></div>${gearsHtml}</div>`;
         }
@@ -365,13 +365,13 @@ class WearableSyncStatsCard extends HTMLElement {
         if (!this._config.show_list) { listEl.innerHTML = ""; return; }
         let lastDay = ""; const listHtml = [];
         items.slice(0, Number(this._config.list_limit || 50)).forEach((w) => {
-            if (w.short_date !== lastDay) { lastDay = w.short_date; listHtml.push(`<div class="day-hdr">${fmtFriendlyDay(h, w.iso_date, `${w.short_date}/${w.year}`)}</div>`); }
+            if (w.short_date !== lastDay) { lastDay = w.short_date; listHtml.push(`<div class="day-hdr">${fmtFriendlyDay(h, w.iso_date, `${escHtml(w.short_date)}/${w.year}`)}</div>`); }
             const sp = getSportVisual(w.type_id, w.sport_name, w.gear_name);
             const bg = themeColor(sp.color, st);
             const ico = sp.icon;
             const pace = w.avg_pace > 0 ? ` • ${fmtPaceVal(w.avg_pace * 1000, imp)}` : "", km = w.distance_km > 0 ? ` • ${fmtDist(w.distance_km, imp)}` : "";
             const cal = w.calories > 0 ? ` • ${Math.round(w.calories)} kcal` : "", hr = w.avg_hr > 0 ? ` • ♥ ${Math.round(w.avg_hr)}` : "";
-            listHtml.push(`<div class="w-item sec" data-tid="${w.trackid}"><div class="w-left"><div class="w-badge" style="background:${bg}22; color:${bg};">${ico}</div><div style="min-width:0;"><div class="w-title">${trSport(h, w.sport_name)}</div><div class="w-meta">⏱ ${fmtDur(w.duration_s)}${pace}${km}${cal}${hr}</div></div></div><div class="w-time">${w.time_str}</div></div>`);
+            listHtml.push(`<div class="w-item sec" data-tid="${escHtml(w.trackid)}"><div class="w-left"><div class="w-badge" style="background:${bg}22; color:${bg};">${ico}</div><div style="min-width:0;"><div class="w-title">${escHtml(trSport(h, w.sport_name))}</div><div class="w-meta">⏱ ${fmtDur(w.duration_s)}${pace}${km}${cal}${hr}</div></div></div><div class="w-time">${escHtml(w.time_str)}</div></div>`);
         });
         listEl.innerHTML = listHtml.join("") || `<div style="text-align:center; padding:16px; color:var(--secondary-text-color);">${tr(h, "no_act")}</div>`;
         listEl.querySelectorAll(".w-item").forEach((el) => el.addEventListener("click", () => window.dispatchEvent(new CustomEvent("wearablesync-select-workout", { detail: { trackid: el.getAttribute("data-tid"), account: this._config.account || "" } }))));

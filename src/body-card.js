@@ -1,4 +1,4 @@
-import {
+import { escHtml,
     renderMetricGrid,
     themeColor,
     SHARED_CARD_THEME_CSS,
@@ -179,7 +179,7 @@ class WearableSyncBodyCard extends HTMLElement {
 
         const scaleTitle = this._data.scale_name || tr(h, "body_title");
         const brandStr = this._data.brand ? `${this._data.brand} • ` : "";
-        r.getElementById("bd-title").innerHTML = `${renderDeviceSvg("scale", 28, st === "cyber" || st === "futuristic")}<span>${scaleTitle}</span>`;
+        r.getElementById("bd-title").innerHTML = `${renderDeviceSvg("scale", 28, st === "cyber" || st === "futuristic")}<span>${escHtml(scaleTitle)}</span>`;
         const stWrap = r.getElementById("bd-stwrap");
         if (this._config.show_style_switcher && !this._config.hide_controls) {
             stWrap.innerHTML = `<div style="display:flex; gap:6px; align-items:center;"><select id="stSel">${Object.entries(STYLE_LABELS).map(([k, l]) => `<option value="${k}" ${st === k ? "selected" : ""}>${l}</option>`).join("")}</select><button id="bd-ref" title="${tr(h, "refresh")}">↻</button></div>`;
@@ -280,7 +280,7 @@ class WearableSyncBodyCard extends HTMLElement {
         }
         if (c.show_history_table && convRecs.length) {
             const rev = [...convRecs].reverse().slice(0, 60);
-            histHtml += `<div class="sec"><div class="sec-h"><span>${tr(h, "weigh_hist")}</span></div><div class="tbl"><table><tr><th>${tr(h, "date_col")}</th><th>${tr(h, "weight_col")} (${wu})</th><th>${tr(h, "fat_col")}</th><th>${tr(h, "musc_col")}</th><th>${tr(h, "water_col")}</th><th>BMI</th></tr>${rev.map((x) => `<tr><td>${x.short_date}</td><td><strong>${x.weight != null ? f1(x.weight) : "-"}</strong></td><td>${x.fat_rate != null ? f1(x.fat_rate) + "%" : "-"}</td><td>${x.muscle_rate != null ? f1(x.muscle_rate) + "%" : "-"}</td><td>${x.body_water_rate != null ? f1(x.body_water_rate) + "%" : "-"}</td><td>${x.bmi != null ? f1(x.bmi) : "-"}</td></tr>`).join("")}</table></div></div>`;
+            histHtml += `<div class="sec"><div class="sec-h"><span>${tr(h, "weigh_hist")}</span></div><div class="tbl"><table><tr><th>${tr(h, "date_col")}</th><th>${tr(h, "weight_col")} (${wu})</th><th>${tr(h, "fat_col")}</th><th>${tr(h, "musc_col")}</th><th>${tr(h, "water_col")}</th><th>BMI</th></tr>${rev.map((x) => `<tr><td>${escHtml(x.short_date)}</td><td><strong>${x.weight != null ? f1(x.weight) : "-"}</strong></td><td>${x.fat_rate != null ? f1(x.fat_rate) + "%" : "-"}</td><td>${x.muscle_rate != null ? f1(x.muscle_rate) + "%" : "-"}</td><td>${x.body_water_rate != null ? f1(x.body_water_rate) + "%" : "-"}</td><td>${x.bmi != null ? f1(x.bmi) : "-"}</td></tr>`).join("")}</table></div></div>`;
         }
         histEl.innerHTML = histHtml;
 

@@ -1,4 +1,4 @@
-import {
+import { escHtml,
     DEVICE_ICON_OPTIONS,
     SHARED_CARD_THEME_CSS,
     STYLE_LABELS,
@@ -43,9 +43,6 @@ const DEFAULT_BIO_CFG = {
     show_trends_chart: true,
 };
 
-function escAttr(s) {
-    return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
 
 function hmToPlotHour(hm) {
     if (!hm || !String(hm).includes(":")) return null;
@@ -533,7 +530,7 @@ class WearableSyncBiometricsCard extends HTMLElement {
 
     _infoIcon(tipText) {
         if (!tipText) return "";
-        return `<span class="info-btn" data-tip="${escAttr(tipText)}" title="${escAttr(tipText)}" role="button" tabindex="0">ⓘ</span>`;
+        return `<span class="info-btn" data-tip="${escHtml(tipText)}" title="${escHtml(tipText)}" role="button" tabindex="0">ⓘ</span>`;
     }
 
     _renderTileGrid(items, rows) {
@@ -668,7 +665,7 @@ class WearableSyncBiometricsCard extends HTMLElement {
         const isGarmin = this._rawData.provider === "garmin";
         const isXiaomi = this._rawData.provider === "xiaomi";
         const devKind = c.device_icon && c.device_icon !== "auto" ? c.device_icon : inferDeviceKind(this._rawData.device);
-        r.getElementById("bio-title").innerHTML = `${renderDeviceSvg(devKind, 30, st === "cyber" || st === "futuristic")}<span>${this._rawData.device}</span>`;
+        r.getElementById("bio-title").innerHTML = `${renderDeviceSvg(devKind, 30, st === "cyber" || st === "futuristic")}<span>${escHtml(this._rawData.device)}</span>`;
 
         const stWrap = r.getElementById("bio-stwrap");
         if (c.show_style_switcher && !c.hide_controls) {
@@ -685,7 +682,7 @@ class WearableSyncBiometricsCard extends HTMLElement {
         } else stWrap.innerHTML = "";
 
         const archTxt = this._rawData.backfill_done ? `${rows.length} ${tr(h, "days_arch")}` : `${tr(h, "syncing_arch")} (${rows.length})...`;
-        r.getElementById("bio-sub").innerHTML = `${this._rawData.brand} • ${archTxt} • ${formatSyncStatus(h, lat.date_str)}`;
+        r.getElementById("bio-sub").innerHTML = `${escHtml(this._rawData.brand)} • ${archTxt} • ${formatSyncStatus(h, lat.date_str)}`;
 
         const heroEl = r.getElementById("bio-hero");
         if (st === "cyber" || st === "editorial") {
@@ -694,7 +691,7 @@ class WearableSyncBiometricsCard extends HTMLElement {
             const heroSub = lat.hybrid_charge != null
                 ? (isGarmin ? tr(h, "body_battery") : tr(h, "hybrid_charge"))
                 : (lat.readiness != null ? (isGarmin ? tr(h, "tr_readiness") : tr(h, "readiness")) : `${tr(h, "steps")} (${pct}%)`);
-            heroEl.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px;"><span style="font-size:11px; color:var(--secondary-text-color); text-transform:uppercase; letter-spacing:0.6px;">${tr(h, "health_rec")} • ${this._rawData.brand}</span>${cyberHeroArc(lat.hybrid_charge ?? lat.readiness ?? pct, heroVal, heroSub, "#22d3ee", st)}</div><div class="cy-div"></div>`;
+            heroEl.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px;"><span style="font-size:11px; color:var(--secondary-text-color); text-transform:uppercase; letter-spacing:0.6px;">${tr(h, "health_rec")} • ${escHtml(this._rawData.brand)}</span>${cyberHeroArc(lat.hybrid_charge ?? lat.readiness ?? pct, heroVal, heroSub, "#22d3ee", st)}</div><div class="cy-div"></div>`;
         } else heroEl.innerHTML = "";
 
         let nowHtml = "";
@@ -721,7 +718,7 @@ class WearableSyncBiometricsCard extends HTMLElement {
             const recs = [
                 { k: "readiness", v: isGarmin ? lat.readiness : null, l: tr(h, "tr_readiness"), ico: "🎯", col: "#22d3ee", pct: lat.readiness || 0, badge: getMetricBadge(h, "readiness", lat.readiness), tip: tr(h, "tip_tr") },
                 { k: "skin_temp_delta", v: skinTempStr, l: tr(h, "skin_temp"), ico: "🌡️", col: "#fb7185", pct: 60, tip: tr(h, "tip_skin_temp") },
-                { k: null, v: lat.emotion_label, l: tr(h, "emotion"), ico: "😌", col: "#c084fc", pct: 70 },
+                { k: null, v: lat.emotion_label != null ? escHtml(lat.emotion_label) : null, l: tr(h, "emotion"), ico: "😌", col: "#c084fc", pct: 70 },
                 { k: "stress_avg", v: lat.stress_current ?? lat.stress_avg, l: lat.stress_current != null ? tr(h, "stress_cur") : tr(h, "stress_avg"), ico: "🌀", col: "#f59e0b", pct: lat.stress_current ?? lat.stress_avg ?? 0, badge: getMetricBadge(h, "stress_avg", lat.stress_current ?? lat.stress_avg), tip: tr(h, "tip_stress") },
                 { k: "stress_max", v: lat.stress_max != null ? `${lat.stress_min ?? "-"} / ${lat.stress_max}` : null, l: tr(h, "stress_mm"), ico: "📈", col: "#f97316", pct: lat.stress_max || 0, tip: tr(h, "tip_stress") },
                 { k: "hrv_avg", v: lat.hrv_avg != null ? `${lat.hrv_avg} ms` : null, l: tr(h, "hrv_avg"), ico: "〰️", col: "#10b981", pct: Math.min(100, lat.hrv_avg || 0), isTrend: true, badge: calcDelta7d(rows, "hrv_avg", lat.hrv_avg, lat.date_str, { higherIsGood: true, isPct: true, minAbs: 2 }), tip: tr(h, "tip_hrv") },

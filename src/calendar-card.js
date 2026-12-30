@@ -1,4 +1,4 @@
-import {
+import { escHtml,
     SHARED_CARD_THEME_CSS,
     STYLE_LABELS,
     buildAccountOptionsHtml,
@@ -270,7 +270,7 @@ class WearableSyncCalendarCard extends HTMLElement {
                 const pace = w.avg_pace > 0 ? ` • ${fmtPaceVal(w.avg_pace * 1000, imp)}` : "";
                 const hr = w.avg_hr > 0 ? ` • ♥ ${Math.round(w.avg_hr)}` : "";
                 const cal = w.calories > 0 ? ` • ${Math.round(w.calories)} kcal` : "";
-                return `<div class="w-item" data-cal-tid="${w.trackid}"><div class="w-left"><div class="w-badge" style="background:${sp.color}22; color:${sp.color};">${sp.icon}</div><div style="min-width:0;"><div class="w-title">${trSport(h, w.sport_name)}</div><div class="w-meta">⏱ ${fmtDur(w.duration_s)}${km}${pace}${hr}${cal}</div></div></div><div style="font-size:11px; color:var(--secondary-text-color); flex-shrink:0;">${w.time_str || ""}</div></div>`;
+                return `<div class="w-item" data-cal-tid="${escHtml(w.trackid)}"><div class="w-left"><div class="w-badge" style="background:${sp.color}22; color:${sp.color};">${sp.icon}</div><div style="min-width:0;"><div class="w-title">${escHtml(trSport(h, w.sport_name))}</div><div class="w-meta">⏱ ${fmtDur(w.duration_s)}${km}${pace}${hr}${cal}</div></div></div><div style="font-size:11px; color:var(--secondary-text-color); flex-shrink:0;">${escHtml(w.time_str || "")}</div></div>`;
             }).join("");
         }
 
@@ -328,7 +328,7 @@ class WearableSyncCalendarCard extends HTMLElement {
         if (!this._rawData) return;
 
         r.getElementById("cal-title").innerHTML = `📅 <span>${tr(h, "cal_title")}</span>`;
-        const devPrefix = this._rawData.deviceName ? `${this._rawData.deviceName}${this._rawData.brand ? ` (${this._rawData.brand})` : ""} • ` : "";
+        const devPrefix = this._rawData.deviceName ? `${escHtml(this._rawData.deviceName)}${this._rawData.brand ? ` (${escHtml(this._rawData.brand)})` : ""} • ` : "";
         r.getElementById("cal-sub").innerHTML = `${devPrefix}${formatSyncStatus(h, this._rawData.latestBioDate)}`;
 
         const stWrap = r.getElementById("cal-stwrap");
@@ -424,7 +424,7 @@ class WearableSyncCalendarCard extends HTMLElement {
                     ? d.workouts.slice(0, 3).map((w) => {
                         const sp = getSportVisual(w.type_id, w.sport_name, w.gear_name);
                         const val = w.distance_km > 0 ? fmtDist(w.distance_km, imp) : fmtDur(w.duration_s);
-                        return `<div class="zm-ev" data-mtid="${w.trackid}" style="border-left:3px solid ${sp.color}; background:${sp.color}1c;" title="${trSport(h, w.sport_name)} • ${val}"><span>${sp.icon} ${trSport(h, w.sport_name)}</span><strong>${val}</strong></div>`;
+                        return `<div class="zm-ev" data-mtid="${escHtml(w.trackid)}" style="border-left:3px solid ${sp.color}; background:${sp.color}1c;" title="${escHtml(trSport(h, w.sport_name))} • ${val}"><span>${sp.icon} ${escHtml(trSport(h, w.sport_name))}</span><strong>${val}</strong></div>`;
                     }).join("") + (d.workouts.length > 3 ? `<div class="zm-more">+${d.workouts.length - 3}</div>` : "")
                     : "";
                 const metaParts = [];

@@ -20,6 +20,10 @@ export const UNIT_OPTIONS = [
     ["imperial", "Imperial (mi, ft, lb)"],
 ];
 
+export function escHtml(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 export function getUnitOptions(hass) {
     return [
         ["auto", tr(hass, "unit_auto")],
@@ -352,7 +356,6 @@ export async function loadSportFilterOptions(hass, force = false, account = "") 
 }
 
 export function buildSportOptionsHtml(hass, options, selectedVal) {
-    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const sel = String(selectedVal ?? "all");
     const list = options && options.length
         ? [...options]
@@ -361,7 +364,7 @@ export function buildSportOptionsHtml(hass, options, selectedVal) {
         const fb = FALLBACK_SPORT_OPTIONS.find(([v]) => v === sel);
         list.push([sel, fb ? fb[1] : `Sport ${sel}`]);
     }
-    return list.map(([v, l]) => `<option value="${esc(v)}" ${sel === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("");
+    return list.map(([v, l]) => `<option value="${escHtml(v)}" ${sel === String(v) ? "selected" : ""}>${escHtml(l)}</option>`).join("");
 }
 
 export function getMetricBadge(hass, key, val) {
@@ -430,7 +433,7 @@ export function calcDelta7d(rows, key, currentVal, currentDate = null, opts = {}
 
 export function renderContextPill(info, title = "") {
     if (!info || !info.text) return "";
-    const tAttr = title ? `title="${title}"` : "";
+    const tAttr = title ? `title="${escHtml(title)}"` : "";
     return `<span ${tAttr} style="display:inline-flex; align-items:center; font-size:10px; font-weight:700; padding:1px 6px; border-radius:999px; background:${info.color}22; color:${info.color}; border:1px solid ${info.color}44; line-height:1.3; white-space:nowrap;">${info.text}</span>`;
 }
 
@@ -453,7 +456,7 @@ export function renderSkeletonHtml(count = 4) {
 export function showCardError(targetEl, hass, err, onRetry) {
     if (!targetEl) return;
     const detail = err?.message || err?.body?.message || "";
-    const safeDetail = detail ? `<div style="font-size:11px; opacity:0.85; margin-top:4px;">${String(detail).replace(/</g, "&lt;")}</div>` : "";
+    const safeDetail = detail ? `<div style="font-size:11px; opacity:0.85; margin-top:4px;">${escHtml(detail)}</div>` : "";
     targetEl.innerHTML = `<div class="z-err"><div style="font-weight:700;">⚠️ ${tr(hass, "api_error")}</div>${safeDetail}${onRetry ? `<button class="z-retry" type="button">↻ ${tr(hass, "retry")}</button>` : ""}</div>`;
     if (onRetry) targetEl.querySelector(".z-retry")?.addEventListener("click", onRetry);
 }
@@ -464,7 +467,7 @@ export function formatSyncStatus(hass, latestIsoDate) {
     if (!latestIsoDate) return `${tr(hass, "updated")} ${hhmm}`;
     const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     if (latestIsoDate === todayIso) return `${tr(hass, "today")} • ${hhmm}`;
-    return `<span style="color:#f59e0b; font-weight:600;">⚠ ${tr(hass, "data_of")} ${fmtShortDate(latestIsoDate)}</span>`;
+    return `<span style="color:#f59e0b; font-weight:600;">⚠ ${tr(hass, "data_of")} ${escHtml(fmtShortDate(latestIsoDate))}</span>`;
 }
 
 let _accountOptionsCache = null;
@@ -504,13 +507,12 @@ export async function loadAccountOptions(hass, force = false) {
 }
 
 export function buildAccountOptionsHtml(hass, options, selectedVal) {
-    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const sel = String(selectedVal ?? "");
     const list = options && options.length ? [...options] : [["", tr(hass, "account_auto")]];
     if (sel && !list.some(([v]) => String(v) === sel)) {
         list.push([sel, sel]);
     }
-    return list.map(([v, l]) => `<option value="${esc(v)}" ${sel === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("");
+    return list.map(([v, l]) => `<option value="${escHtml(v)}" ${sel === String(v) ? "selected" : ""}>${escHtml(l)}</option>`).join("");
 }
 
 export function withAccount(path, account) {
